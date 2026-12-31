@@ -974,6 +974,35 @@
     color: #fff;
     font-variant-numeric: tabular-nums;
   }
+  .media-caption-bar {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    max-width: calc(100% - 110px);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(38, 35, 32, 0.72);
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .media-caption-bar.intake { background: rgba(224, 90, 30, 0.94); }
+  .thumb { position: relative; }
+  .thumb-tag {
+    position: absolute;
+    left: 2px;
+    bottom: 2px;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.2;
+    padding: 1px 4px;
+    border-radius: 6px;
+    background: rgba(224, 90, 30, 0.94);
+    color: #fff;
+  }
   .thumb-strip {
     display: flex;
     gap: 8px;
@@ -1489,7 +1518,7 @@
         }
       }
       const mdResp = await fetch(
-        sb.url + "/rest/v1/animal_media?select=id,desertion_no,kind,url,caption,sort_order,created_at&is_public=eq.true&order=created_at.asc",
+        sb.url + "/rest/v1/animal_media?select=id,desertion_no,kind,url,caption,sort_order,created_at&is_public=eq.true&order=created_at.desc",
         { headers: headers }
       );
       if (mdResp.ok) {
@@ -1528,20 +1557,60 @@
   }
 
   function getExtraMedia(a) {
+    // Supabase에서 created_at DESC(최신순)로 불러온 공개 추가 사진·영상
     return (overlay.media[a.id] || []).slice();
   }
 
+  function fmtYmd(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate());
+  }
+
+  // 카드 대표 사진: 직원이 올린 공개 사진(최신순 첫 장) 우선 → 없으면 원래 입소 사진
+  function getCoverPhoto(a) {
+    const staffPhoto = getExtraMedia(a).find(function (m) { return m.kind !== "video" && m.url; });
+    if (staffPhoto) return upgradeImgUrl(staffPhoto.url);
+    return (a.photoUrls && a.photoUrls[0]) || "";
+  }
+
+  // 상세 갤러리 순서(최신순): 직원 공개 사진(DESC) → 직원 영상(DESC) → 국가동물보호정보시스템 입소 사진
   function getMediaList(a) {
-    const base = (a.photoUrls || []).map(function (src, i) {
-      return { type: "photo", src: src, caption: a.name + " 사진 " + (i + 1) };
+    const staff = getExtraMedia(a);
+    const photos = staff.filter(function (m) { return m.kind !== "video" && m.url; }).map(function (m) {
+      const ymd = fmtYmd(m.created_at);
+      return {
+        type: "photo",
+        src: upgradeImgUrl(m.url),
+        caption: m.caption || "추가 사진",
+        isIntake: false,
+        label: (m.caption || "추가 사진") + (ymd ? " · " + ymd : "")
+      };
     });
-    const extra = getExtraMedia(a).map(function (m) {
-      if (m.kind === "video") {
-        return { type: "video", url: upgradeImgUrl(m.url), caption: m.caption || "추가된 영상" };
-      }
-      return { type: "photo", src: upgradeImgUrl(m.url), caption: m.caption || "추가 사진" };
+    const videos = staff.filter(function (m) { return m.kind === "video" && m.url; }).map(function (m) {
+      const ymd = fmtYmd(m.created_at);
+      return {
+        type: "video",
+        url: upgradeImgUrl(m.url),
+        caption: m.caption || "추가된 영상",
+        isIntake: false,
+        label: (m.caption || "추가된 영상") + (ymd ? " · " + ymd : "")
+      };
     });
-    return base.concat(extra);
+    const intakePhotos = a.photoUrls || [];
+    const intake = intakePhotos.map(function (src, i) {
+      const multi = intakePhotos.length > 1 ? (" " + (i + 1) + "/" + intakePhotos.length) : "";
+      return {
+        type: "photo",
+        src: src,
+        caption: "입소 사진",
+        isIntake: true,
+        label: "입소 사진" + (a.registeredAt ? " · " + a.registeredAt : "") + multi
+      };
+    });
+    return photos.concat(videos, intake);
   }
 
   // ------------------------------------------------------------------
@@ -2116,7 +2185,7 @@
 
     filtered.forEach(function (a) {
       const st = getEffectiveStatus(a);
-      const coverSrc = (a.photoUrls && a.photoUrls[0]) || "";
+      const coverSrc = getCoverPhoto(a);
       const pubNote = getPublicNote(a);
       const extraMedia = getExtraMedia(a);
 
@@ -2151,9 +2220,9 @@
   function openAnimalModal(id) {
     activeAnimalId = id;
     activeMediaIdx = 0;
-    renderAnimalModal();
     document.getElementById("animalModal").classList.remove("hidden");
     document.body.classList.add("modal-open");
+    renderAnimalModal();
   }
 
   function closeAnimalModal() {
@@ -2212,6 +2281,9 @@
     } else {
       viewer.appendChild(makeAnimalImg("", animal.name, animal.species, animal.name));
     }
+    if (cur) {
+      viewer.appendChild(el("div", "media-caption-bar" + (cur.isIntake ? " intake" : ""), cur.label || cur.caption || ""));
+    }
     if (media.length > 1) {
       const prevBtn = el("button", "viewer-nav prev", "‹");
       prevBtn.type = "button";
@@ -2230,6 +2302,26 @@
       viewer.appendChild(prevBtn);
       viewer.appendChild(nextBtn);
       viewer.appendChild(el("span", "media-counter", (activeMediaIdx + 1) + " / " + media.length));
+      // 스와이프로도 넘길 수 있게
+      let tx = 0, ty = 0, tracking = false;
+      viewer.addEventListener("touchstart", function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        tx = e.touches[0].clientX;
+        ty = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+      viewer.addEventListener("touchend", function (e) {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - tx;
+        const dy = t.clientY - ty;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          activeMediaIdx = (activeMediaIdx + (dx < 0 ? 1 : -1) + media.length) % media.length;
+          renderAnimalModal();
+        }
+      }, { passive: true });
     }
     mediaCol.appendChild(viewer);
 
@@ -2247,6 +2339,9 @@
           th.textContent = "▶ 영상";
         } else {
           th.appendChild(makeAnimalImg(m.src, (idx + 1) + "번째 사진", animal.species, animal.name));
+        }
+        if (m.isIntake) {
+          th.appendChild(el("span", "thumb-tag", "입소"));
         }
         strip.appendChild(th);
       });

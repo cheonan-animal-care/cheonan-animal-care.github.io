@@ -387,6 +387,24 @@
   .link-danger:hover { background: #FDEDEA; color: var(--danger); }
   .link-danger.confirm { background: var(--danger); color: #fff; }
 
+  .gal-box { border: 1px solid var(--line); border-radius: 14px; background: #F7F2E9; padding: 10px; margin-bottom: 12px; }
+  .gal-viewer { position: relative; aspect-ratio: 4 / 3; max-height: 360px; width: 100%; border-radius: 12px; overflow: hidden; background: #EDE5D8; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+  .gal-viewer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gal-video-card { padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .gal-play-circle { width: 54px; height: 54px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+  .gal-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; background: rgba(224, 90, 30, 0.92); color: #fff; font-size: 19px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .gal-nav.prev { left: 8px; }
+  .gal-nav.next { right: 8px; }
+  .gal-caption { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 100px); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(38, 35, 32, 0.74); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gal-caption.intake { background: rgba(224, 90, 30, 0.94); }
+  .gal-counter { position: absolute; right: 10px; bottom: 10px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(38, 35, 32, 0.74); color: #fff; }
+  .gal-thumbs { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; scrollbar-width: none; }
+  .gal-thumbs::-webkit-scrollbar { display: none; }
+  .gal-thumb { position: relative; width: 58px; height: 44px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; flex-shrink: 0; background: #EFE8DD; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--accent-text); }
+  .gal-thumb.active { border-color: var(--accent); }
+  .gal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gal-tag { position: absolute; left: 2px; bottom: 2px; font-size: 9px; font-weight: 800; line-height: 1.2; padding: 1px 4px; border-radius: 5px; background: rgba(224, 90, 30, 0.94); color: #fff; }
+  .gal-empty { padding: 20px; text-align: center; font-size: 12.5px; color: var(--muted); }
   .media-admin-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
   .media-item { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
   .media-thumb {
@@ -539,6 +557,7 @@
   let allAnimals = [];
   let overrides = {};
   let activeId = null;
+  let adminMediaIdx = 0;
   let careNotes = [];
   let mediaRows = [];
   let toastTimer = null;
@@ -565,6 +584,14 @@
     if (isNaN(d.getTime())) return String(iso);
     const p = function (n) { return String(n).padStart(2, "0"); };
     return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function fmtYmd(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate());
   }
 
   function placeholderThumb(species) {
@@ -871,6 +898,7 @@
 
   async function selectAnimal(id) {
     activeId = id;
+    adminMediaIdx = 0;
     renderAdminList();
     $("editorEmpty").classList.add("hidden");
     $("editorBody").classList.remove("hidden");
@@ -879,7 +907,7 @@
     try {
       const res = await Promise.all([
         apiFetch("/rest/v1/animal_care_notes?select=id,desertion_no,tag,note,created_at&desertion_no=eq." + encodeURIComponent(id) + "&order=created_at.desc"),
-        apiFetch("/rest/v1/animal_media?select=id,desertion_no,kind,url,storage_path,caption,is_public,sort_order,created_at&desertion_no=eq." + encodeURIComponent(id) + "&order=created_at.asc")
+        apiFetch("/rest/v1/animal_media?select=id,desertion_no,kind,url,storage_path,caption,is_public,sort_order,created_at&desertion_no=eq." + encodeURIComponent(id) + "&order=created_at.desc")
       ]);
       if (activeId !== myId) return;
       careNotes = Array.isArray(res[0]) ? res[0] : [];
@@ -993,7 +1021,8 @@
 
       '<section class="admin-section">' +
         '<h3 class="sec-title">추가 사진 · 영상</h3>' +
-        '<p class="sec-hint">사진은 Supabase Storage 버킷 <code>animal-media</code> 에 저장돼요. ‘시민 홈페이지에 공개’를 끄면 직원만 볼 수 있어요.</p>' +
+        '<p class="sec-hint">사진은 Supabase Storage 버킷 <code>animal-media</code> 에 저장돼요. ‘시민 홈페이지에 공개’를 끄면 직원만 볼 수 있어요. 입소 사진(국가동물보호정보시스템)은 절대 덮어쓰거나 지워지지 않고, 갤러리 맨 뒤에 ‘입소 사진’으로 남아요.</p>' +
+        '<div id="adminGallery"></div>' +
         '<div class="media-admin-list">' + mediaHtml + '</div>' +
         '<div class="row">' +
           '<input type="file" id="photoInput" accept="image/*" class="hidden">' +
@@ -1010,6 +1039,114 @@
       '</section>';
 
     bindEditor(a);
+    renderAdminGallery(a);
+  }
+
+  // 직원 화면 갤러리: 최신순 — 직원 사진(DESC) → 직원 영상(DESC) → 원래 입소 사진
+  function getAdminGallery(a) {
+    const staff = (mediaRows || []).slice();
+    const photos = staff.filter(function (m) { return m.kind !== "video" && m.url; }).map(function (m) {
+      const ymd = fmtYmd(m.created_at);
+      return {
+        type: "photo",
+        src: String(m.url).replace(/^http:\/\//, "https://"),
+        isIntake: false,
+        label: (m.caption || "추가 사진") + (ymd ? " · " + ymd : "") + (m.is_public ? "" : " · 비공개")
+      };
+    });
+    const videos = staff.filter(function (m) { return m.kind === "video" && m.url; }).map(function (m) {
+      const ymd = fmtYmd(m.created_at);
+      return {
+        type: "video",
+        url: m.url,
+        isIntake: false,
+        label: (m.caption || "추가된 영상") + (ymd ? " · " + ymd : "") + (m.is_public ? "" : " · 비공개")
+      };
+    });
+    const intakePhotos = (a.ph || []).map(function (u) { return String(u).replace(/^http:\/\//, "https://"); });
+    const intake = intakePhotos.map(function (src, i) {
+      const multi = intakePhotos.length > 1 ? (" " + (i + 1) + "/" + intakePhotos.length) : "";
+      return {
+        type: "photo",
+        src: src,
+        isIntake: true,
+        label: "입소 사진" + (a.dt ? " · " + a.dt : "") + multi
+      };
+    });
+    return photos.concat(videos, intake);
+  }
+
+  function renderAdminGallery(a) {
+    const box = $("adminGallery");
+    if (!box) return;
+    const items = getAdminGallery(a);
+    if (items.length === 0) {
+      box.innerHTML = '<div class="gal-box"><div class="gal-empty">표시할 사진이 없어요.</div></div>';
+      return;
+    }
+    if (adminMediaIdx >= items.length) adminMediaIdx = 0;
+    const cur = items[adminMediaIdx];
+
+    const viewerInner = cur.type === "video"
+      ? '<div class="gal-video-card"><div class="gal-play-circle">▶</div><a class="btn-primary btn-sm" style="text-decoration:none;" href="' + esc(cur.url) + '" target="_blank" rel="noopener">영상 링크 열기</a></div>'
+      : '<img src="' + esc(cur.src) + '" alt="" loading="lazy">';
+
+    const navHtml = items.length > 1
+      ? '<button type="button" class="gal-nav prev" id="galPrev" aria-label="이전 사진">‹</button>' +
+        '<button type="button" class="gal-nav next" id="galNext" aria-label="다음 사진">›</button>' +
+        '<span class="gal-counter">' + (adminMediaIdx + 1) + ' / ' + items.length + '</span>'
+      : '';
+
+    const thumbsHtml = items.length > 1
+      ? '<div class="gal-thumbs">' + items.map(function (m, idx) {
+          const th = m.type === "video"
+            ? '▶'
+            : '<img src="' + esc(m.src) + '" alt="" loading="lazy">';
+          const tag = m.isIntake ? '<span class="gal-tag">입소</span>' : '';
+          return '<button type="button" class="gal-thumb' + (idx === adminMediaIdx ? ' active' : '') + '" data-gal-idx="' + idx + '" aria-label="' + (idx + 1) + '번째 사진 보기">' + th + tag + '</button>';
+        }).join("") + '</div>'
+      : '';
+
+    box.innerHTML =
+      '<div class="gal-box">' +
+        '<div class="gal-viewer" id="galViewer">' + viewerInner +
+          '<span class="gal-caption' + (cur.isIntake ? ' intake' : '') + '">' + esc(cur.label) + '</span>' +
+          navHtml +
+        '</div>' +
+        thumbsHtml +
+      '</div>';
+
+    function go(delta) {
+      adminMediaIdx = (adminMediaIdx + delta + items.length) % items.length;
+      renderAdminGallery(a);
+    }
+    const prev = $("galPrev"); if (prev) prev.addEventListener("click", function () { go(-1); });
+    const next = $("galNext"); if (next) next.addEventListener("click", function () { go(1); });
+    box.querySelectorAll("[data-gal-idx]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        adminMediaIdx = Number(btn.getAttribute("data-gal-idx")) || 0;
+        renderAdminGallery(a);
+      });
+    });
+    if (items.length > 1) {
+      const viewer = $("galViewer");
+      let tx = 0, ty = 0, tracking = false;
+      viewer.addEventListener("touchstart", function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        tx = e.touches[0].clientX;
+        ty = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+      viewer.addEventListener("touchend", function (e) {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - tx;
+        const dy = t.clientY - ty;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
   }
 
   function bindEditor(a) {
@@ -1103,6 +1240,8 @@
             body: JSON.stringify({ is_public: next })
           });
           mediaRows.forEach(function (m) { if (String(m.id) === String(id)) m.is_public = next; });
+          const galAnimal = allAnimals.find(function (x) { return x.id === activeId; });
+          if (galAnimal) renderAdminGallery(galAnimal);
           toast(next ? "시민 홈페이지에 공개했어요." : "비공개로 전환했어요.");
         } catch (err) {
           cb.checked = !next;
@@ -1157,7 +1296,8 @@
           body: JSON.stringify({ desertion_no: a.id, kind: "photo", url: url, storage_path: path, caption: "추가 사진", is_public: true })
         });
         const saved = Array.isArray(row) ? row[0] : row;
-        if (saved && saved.id) mediaRows.push(saved);
+        if (saved && saved.id) mediaRows.unshift(saved);
+        adminMediaIdx = 0;
         toast("사진을 추가했어요.");
         renderEditor();
       } catch (err) {
@@ -1187,7 +1327,8 @@
           })
         });
         const saved = Array.isArray(row) ? row[0] : row;
-        if (saved && saved.id) mediaRows.push(saved);
+        if (saved && saved.id) mediaRows.unshift(saved);
+        adminMediaIdx = 0;
         toast("영상 링크를 추가했어요.");
         renderEditor();
       } catch (err) {
