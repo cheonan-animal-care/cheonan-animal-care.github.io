@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>천안시 동물보호센터</title>
+<meta name="description" content="천안시 동물보호센터 보호동물 현황, 보호종료 동물, 일일 유기/유실현황, 입양 상담 안내">
+<link rel="icon" type="image/png" href="assets/cheonan-logo.png">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-soft: #F5EFE6;
+    --accent: #E05A1E;
+    --accent-hover: #C24812;
+    --accent-text: #B43F0E;
+    --accent-tint: #FDF1EA;
+    --accent-line: #F3C6AE;
+    --blue: #005AAB;
+    --blue-tint: #EAF2FA;
+    --green: #1E9C46;
+    --green-deep: #17803A;
+    --green-tint: #E8F5EC;
+    --orange: #E05A1E;
+    --orange-tint: #FDF1EA;
+    --line: #EAE3D7;
+    --ink: #262320;
+    --muted: #6E675F;
+    --danger: #C64538;
+    --st-adopt: #C24812;
+    --st-notice: #A9651A;
+    --st-protect: #17803A;
+    --st-done: #005AAB;
+    --st-ended: #6E675F;
+    --shadow: 0 8px 24px rgba(60, 42, 20, 0.08);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  body.modal-open { overflow: hidden; }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; padding: 0; }
+  button:active { transform: scale(0.97); }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .hidden { display: none !important; }
+
+  /* ---------- Header + Top navigation ---------- */
+  .site-top {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: #FFFFFF;
+  }
+  .site-header { background: #FFFFFF; }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 8px 16px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    max-width: 100%;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand-logo { height: 27px; width: auto; display: block; flex-shrink: 0; }
+  .brand-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .top-nav {
+    background: #FFFFFF;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-nav-inner {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .top-nav-inner::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    position: relative;
+    min-height: 46px;
+    padding: 8px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.15s ease;
+  }
+  .nav-tab:hover { color: var(--ink); }
+  .nav-tab.active { color: var(--accent-text); font-weight: 800; }
+  .nav-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  @media (max-width: 520px) {
+    .nav-tab { font-size: 13px; padding: 8px 11px; }
+    .nav-tab.active::after { left: 9px; right: 9px; }
+  }
+
+  /* ---------- Hero carousel ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 18px 0 10px;
+  }
+  .hero-viewport {
+    position: relative;
+    width: min(720px, calc(100vw - 32px));
+    margin: 0 auto;
+    aspect-ratio: 16 / 10;
+    touch-action: pan-y;
+  }
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #EFE8DD;
+    box-shadow: 0 12px 30px rgba(60, 42, 20, 0.14);
+    transition: transform 0.36s ease, opacity 0.36s ease;
+    will-change: transform, opacity;
+  }
+  .hero-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .hero-slide.is-center { z-index: 3; transform: translateX(0) scale(1); opacity: 1; }
+  .hero-slide.is-prev { z-index: 2; transform: translateX(-27%) scale(0.86); opacity: 0.9; cursor: pointer; }
+  .hero-slide.is-next { z-index: 2; transform: translateX(27%) scale(0.86); opacity: 0.9; cursor: pointer; }
+  .hero-slide.is-hidden { z-index: 1; transform: translateX(0) scale(0.8); opacity: 0; pointer-events: none; }
+  .hero-slide.is-missing { background: linear-gradient(135deg, #FDF1EA 0%, #F1E6D8 100%); }
+  .hero-slide.is-missing img { display: none; }
+  .hero-slide.is-missing::after {
+    content: attr(data-label);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .hero-pill {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.93);
+    box-shadow: 0 2px 10px rgba(30, 20, 10, 0.16);
+  }
+  .hero-pill button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .hero-pill button:hover { background: var(--accent-tint); color: var(--accent-text); }
+  .hero-pill span {
+    min-width: 44px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 760px) {
+    .hero-slide.is-prev, .hero-slide.is-next { opacity: 0; pointer-events: none; }
+  }
+
+  /* ---------- Quick menu ---------- */
+  .quick-menu { padding: 12px 0 4px; }
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-height: 82px;
+    padding: 4px 2px;
+    border-radius: 14px;
+  }
+  .quick-ico {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-soft);
+    color: var(--ink);
+    border: 2px solid transparent;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-ico svg { width: 26px; height: 26px; }
+  .quick-item[data-cat="개"] .quick-ico { background: var(--blue-tint); color: var(--blue); }
+  .quick-item[data-cat="고양이"] .quick-ico { background: var(--green-tint); color: var(--green); }
+  .quick-item[data-cat="기타동물"] .quick-ico { background: var(--orange-tint); color: var(--orange); }
+  .quick-item.active .quick-ico { border-color: var(--accent); }
+  .quick-item[data-cat="개"].active .quick-ico { border-color: var(--blue); }
+  .quick-item[data-cat="고양이"].active .quick-ico { border-color: var(--green); }
+  .quick-label { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .quick-item.active .quick-label { color: var(--accent-text); }
+
+  /* ---------- Sections ---------- */
+  .section-block { padding: 20px 0 4px; }
+  .section-title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .source-note {
+    margin: 10px 2px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Summary cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+    min-width: 0;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .summary-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .summary-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .summary-ico {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .summary-ico svg { width: 20px; height: 20px; }
+  .summary-card.accent-dog .summary-ico { background: var(--blue-tint); color: var(--blue); }
+  .summary-card.accent-cat .summary-ico { background: var(--green-tint); color: var(--green); }
+  .summary-card.accent-other .summary-ico { background: var(--orange-tint); color: var(--orange); }
+  .summary-text {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    flex-wrap: wrap;
+    min-width: 0;
+    font-size: clamp(13px, 3.6vw, 15px);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .summary-name { color: var(--ink); white-space: nowrap; }
+  .summary-dot { color: var(--muted); font-weight: 700; }
+  .summary-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .summary-card.accent-dog .summary-count { color: var(--blue); }
+  .summary-card.accent-cat .summary-count { color: var(--green-deep); }
+  .summary-card.accent-other .summary-count { color: var(--accent-text); }
+  .summary-more {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  @media (max-width: 560px) {
+    .summary-card { padding: 12px 10px 10px; }
+    .summary-grid { gap: 8px; }
+    .summary-line { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .summary-ico { width: 30px; height: 30px; }
+    .summary-ico svg { width: 18px; height: 18px; }
+    .summary-text { font-size: clamp(12px, 3.4vw, 14px); gap: 3px; }
+    .summary-more { font-size: 11px; }
+  }
+
+  /* Info strip */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  @media (min-width: 780px) {
+    .info-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .info-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .info-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+  .info-date { font-size: 12.5px; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
+  .sheet-body { flex: 1; min-width: 0; }
+  .sheet-empty { margin: 8px 0; font-size: 13px; color: var(--muted); }
+  .mini-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .mini-table th {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px 4px 6px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .mini-table td {
+    font-size: 13.5px;
+    text-align: center;
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .mini-table td.mt-label { text-align: left; font-weight: 700; }
+  .mini-table td.mt-rate { font-weight: 700; color: var(--accent-text); }
+  .info-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  @media (max-width: 420px) {
+    .mini-table th { font-size: 11px; padding: 4px 2px 5px; }
+    .mini-table td { font-size: 12.5px; padding: 6px 2px; }
+  }
+  .info-note { font-size: 11.5px; color: var(--muted); }
+  .more-btn {
+    min-height: 44px;
+    padding: 0 4px 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .more-btn:hover { color: var(--accent-hover); }
+  .more-btn:disabled { color: var(--muted); }
+
+  /* Adoption guide card */
+  .guide-card { background: linear-gradient(180deg, #FFFFFF 0%, #FFFAF6 100%); }
+  .guide-center {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .guide-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .guide-list li {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 1px;
+    align-items: baseline;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+  }
+  .guide-list li.guide-loc { grid-template-columns: 64px minmax(0, 1fr); }
+  .g-label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .g-tel {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--accent-text);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .g-tel:hover { text-decoration: underline; }
+  .g-hours { font-size: 12px; color: var(--muted); grid-column: 2; }
+  .g-val { font-size: 13.5px; font-weight: 600; color: var(--ink); grid-column: 2; }
+
+  /* ---------- Animal directory ---------- */
+  .list-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .list-head .section-title { margin-bottom: 4px; }
+  .section-sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .sync-banner {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-line);
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--accent-text);
+  }
+  .ended-note {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 0 14px;
+    min-height: 44px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-outline {
+    background: var(--surface);
+    color: var(--accent-text);
+    border: 1.5px solid var(--accent-line);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 0 14px;
+    min-height: 44px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-outline:hover { background: var(--accent-tint); }
+  .btn-ghost {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 10px;
+    min-height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover { background: var(--surface-soft); color: var(--ink); }
+  .btn-sm { min-height: 38px; font-size: 13px; padding: 0 12px; }
+
+  .controls-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 0 14px;
+    background: var(--bg);
+    font-size: 14px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); background: var(--surface); }
+  .search-btn {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 0 18px;
+    height: 44px;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+  .search-btn:hover { background: var(--accent-hover); }
+
+  .cat-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .cat-tabs {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    min-width: 0;
+    flex: 1;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    position: relative;
+    min-height: 44px;
+    padding: 6px 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cat-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    border-radius: 999px;
+    background: #EFE8DD;
+    transition: background 0.15s ease;
+  }
+  .cat-tab.active { color: var(--ink); }
+  .cat-tab.active::after { background: var(--accent); }
+  .cat-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-text);
+    background: var(--accent-tint);
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sort-select {
+    height: 40px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 0 12px;
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+    flex-shrink: 0;
+  }
+  .sort-select:focus { border-color: var(--accent); }
+  .chip-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    min-width: 0;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #F6F1E9;
+    color: #4F4840;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .result-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  #resultCount { font-weight: 800; color: var(--ink); }
+  #resultHint { font-size: 12px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (min-width: 680px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  }
+  @media (min-width: 980px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  }
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 10px 10px 12px;
+    border: 1px solid var(--line);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    min-width: 0;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .photo-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 4px solid var(--st-notice);
+    background: #F1EBE1;
+  }
+  .photo-frame[data-status="입양가능"] { border-color: var(--st-adopt); }
+  .photo-frame[data-status="공고중"] { border-color: var(--st-notice); }
+  .photo-frame[data-status="보호중"] { border-color: var(--st-protect); }
+  .photo-frame[data-status="입양완료"] { border-color: var(--st-done); }
+  .photo-frame[data-status="보호종료"] { border-color: var(--st-ended); }
+  .photo-frame img, .photo-frame svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .status-pill {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(38, 35, 32, 0.78);
+  }
+  .status-pill[data-status="입양가능"] { background: var(--st-adopt); }
+  .status-pill[data-status="공고중"] { background: var(--st-notice); }
+  .status-pill[data-status="보호중"] { background: var(--st-protect); }
+  .status-pill[data-status="입양완료"] { background: var(--st-done); }
+  .status-pill[data-status="보호종료"] { background: var(--st-ended); }
+  .note-badge {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--accent-text);
+  }
+  .card-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-notice {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-text);
+    background: var(--accent-tint);
+    border-radius: 6px;
+    padding: 3px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-meta {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .empty-state {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1.5px dashed var(--accent-line);
+    border-radius: var(--radius);
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ---------- Modal base ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(34, 27, 18, 0.5);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+    padding: 0;
+  }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; padding: 20px; }
+  }
+  .modal-sheet {
+    background: var(--surface);
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 22px 22px 0 0;
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.16);
+  }
+  .modal-wide { max-width: 960px; }
+  @media (min-width: 640px) {
+    .modal-sheet { border-radius: 22px; padding-bottom: 24px; }
+  }
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .modal-title { font-size: 18px; font-weight: 800; color: var(--ink); }
+  .modal-sub { font-size: 12.5px; font-weight: 700; color: var(--accent-text); margin-top: 2px; }
+  .sheet-table-wrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+  .full-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .full-table th {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    background: #F7F2E9;
+    padding: 8px 6px;
+    text-align: center;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+  }
+  .full-table td {
+    font-size: 12.5px;
+    padding: 7px 6px;
+    text-align: center;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .full-table td.ft-group { font-weight: 800; text-align: left; }
+  .full-table td.ft-kind { font-weight: 700; }
+  .full-table td.ft-rate { font-weight: 700; color: var(--accent-text); }
+  .full-table td.ft-note { text-align: left; color: var(--muted); white-space: normal; min-width: 80px; }
+  .modal-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  /* ---------- Animal detail modal ---------- */
+  .am-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (min-width: 760px) {
+    .am-layout { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 24px; }
+  }
+  .am-media-col { min-width: 0; }
+  .am-info-col { min-width: 0; }
+  .am-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent-line);
+    margin-bottom: 14px;
+  }
+  .detail-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    background: var(--st-notice);
+  }
+  .detail-badge[data-status="입양가능"] { background: var(--st-adopt); }
+  .detail-badge[data-status="공고중"] { background: var(--st-notice); }
+  .detail-badge[data-status="보호중"] { background: var(--st-protect); }
+  .detail-badge[data-status="입양완료"] { background: var(--st-done); }
+  .detail-badge[data-status="보호종료"] { background: var(--st-ended); }
+  .am-species { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .am-name { font-size: 21px; font-weight: 800; color: var(--ink); margin: 0 0 2px; line-height: 1.25; }
+  .am-notice { font-size: 13px; font-weight: 700; color: var(--accent-text); margin-bottom: 12px; }
+
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  @media (min-width: 520px) {
+    .spec-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .spec-item { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 9px 6px; min-width: 0; }
+  .spec-label { font-size: 11.5px; font-weight: 700; color: var(--accent-text); margin-bottom: 2px; }
+  .spec-val { font-size: 13.5px; font-weight: 700; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+
+  .viewer-box {
+    position: relative;
+    background: #F1EBE1;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    max-height: 420px;
+    width: 100%;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .viewer-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .video-preview-card {
+    padding: 24px;
+    text-align: center;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .video-play-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+  }
+  .viewer-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(224, 90, 30, 0.9);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .viewer-nav.prev { left: 10px; }
+  .viewer-nav.next { right: 10px; }
+  .media-counter {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(38, 35, 32, 0.72);
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .thumb-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 0 6px;
+    scrollbar-width: none;
+  }
+  .thumb-strip::-webkit-scrollbar { display: none; }
+  .thumb {
+    width: 64px;
+    height: 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    flex-shrink: 0;
+    background: #EFE8DD;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-text);
+  }
+  .thumb.active { border-color: var(--accent); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .public-note-box {
+    border: 1.5px solid var(--accent-line);
+    background: var(--accent-tint);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .public-note-label { font-size: 13px; font-weight: 800; color: var(--accent-text); margin-bottom: 4px; }
+  .public-note-text { font-size: 14px; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+
+  .gold-pill-box {
+    border: 1.5px solid var(--accent-line);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: #fff;
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 520px) {
+    .gold-pill-box { grid-template-columns: 1fr; gap: 6px; }
+  }
+  .gold-pill-label { font-size: 14px; font-weight: 800; color: var(--accent-text); }
+  .gold-pill-body { font-size: 14px; color: var(--ink); white-space: pre-line; word-break: break-word; }
+
+  .ruled-list { margin-top: 8px; border-top: 2px solid var(--accent-line); }
+  .ruled-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 12px 4px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  @media (min-width: 600px) {
+    .ruled-row {
+      grid-template-columns: 130px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      padding: 13px 6px;
+    }
+  }
+  .ruled-label { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+  .ruled-val { font-size: 13.5px; color: #3F3A34; white-space: pre-line; word-break: break-word; }
+  .ruled-val a { color: var(--accent-text); font-weight: 700; text-decoration: none; }
+  .ruled-val a:hover { text-decoration: underline; }
+
+  .am-contact-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: #262320;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 999px;
+    z-index: 90;
+    box-shadow: var(--shadow);
+    max-width: 90vw;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .api-guide-box {
+    margin: 26px 0 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .api-guide-box h3 { margin: 0 0 8px; font-size: 15px; color: var(--ink); }
+  .api-guide-box p { margin: 0 0 6px; }
+  .api-guide-box p:last-child { margin-bottom: 0; }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    margin-top: 26px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--line);
+    padding: 18px 0 calc(22px + env(safe-area-inset-bottom));
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.7;
+  }
+  .site-footer p { margin: 0; }
+  .staff-link {
+    color: #9A938A;
+    font-size: 11.5px;
+    text-decoration: none;
+    margin-left: 6px;
+  }
+  .staff-link:hover { color: var(--muted); text-decoration: underline; }
+</style>
+</head>
+<body data-palette="warm-beige-cheonan-orange">
+
+<div class="site-top">
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <button class="brand" id="goHomeBtn" type="button" aria-label="천안시 동물보호센터 처음으로">
+        <img class="brand-logo" src="assets/cheonan-logo.png" alt="천안시 로고" width="480" height="259">
+        <span class="brand-title">천안시 동물보호센터</span>
+      </button>
+    </div>
+  </header>
+  <nav class="top-nav" aria-label="주요 메뉴">
+    <div class="top-nav-inner wrap" role="tablist">
+      <button class="nav-tab" type="button" role="tab" data-nav="개" aria-selected="false">보호동물 현황 (개)</button>
+      <button class="nav-tab" type="button" role="tab" data-nav="고양이" aria-selected="false">보호동물 현황 (고양이)</button>
+      <button class="nav-tab" type="button" role="tab" data-nav="기타동물" aria-selected="false">보호동물 현황 (기타)</button>
+      <button class="nav-tab" type="button" role="tab" data-nav="ended" aria-selected="false">보호종료 동물</button>
+    </div>
+  </nav>
+</div>
+
+<main id="top">
+  <div class="wrap">
+
+    <!-- Hero banner carousel (3 real center photos) -->
+    <section class="hero" aria-label="센터 사진">
+      <div class="hero-viewport" id="heroViewport">
+        <div id="heroTrack"></div>
+        <div class="hero-pill" aria-label="사진 넘기기">
+          <button type="button" id="heroPrev" aria-label="이전 사진">‹</button>
+          <span id="heroCounter">1 / 3</span>
+          <button type="button" id="heroNext" aria-label="다음 사진">›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick menu: exactly 4 items (전체 / 개 / 고양이 / 기타동물) -->
+    <section class="quick-menu" aria-label="분류 바로가기">
+      <div class="quick-row" id="quickRow"></div>
+    </section>
+
+    <!-- 3-column summary cards -->
+    <section class="section-block" aria-labelledby="summaryTitle">
+      <h2 class="section-title" id="summaryTitle">보호 현황 바로가기</h2>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <p class="source-note">국가동물보호정보시스템 기준 · <span id="syncedAt">실시간 연동</span></p>
+    </section>
+
+    <!-- 2-column bottom info strip -->
+    <section class="info-grid" aria-label="현황판과 입양 상담 안내">
+      <article class="info-card sheet-card" aria-labelledby="sheetTitle">
+        <div class="info-head">
+          <h2 class="info-title" id="sheetTitle">일일 유기/유실현황</h2>
+          <span class="info-date" id="sheetDate"></span>
+        </div>
+        <div class="sheet-body" id="sheetSummary"></div>
+        <div class="info-foot">
+          <span class="info-note" id="sheetNote"></span>
+          <button class="more-btn" id="openSheetBtn" type="button">자세히 보기 <span aria-hidden="true">›</span></button>
+        </div>
+      </article>
+
+      <article class="info-card guide-card" aria-labelledby="guideTitle">
+        <h2 class="info-title" id="guideTitle" style="margin-bottom:10px;">입양 상담 안내</h2>
+        <div class="guide-center">천안시 동물보호센터</div>
+        <ul class="guide-list">
+          <li>
+            <span class="g-label">입양 상담</span>
+            <a class="g-tel" href="tel:01059135119">010-5913-5119</a>
+            <span class="g-hours">연중무휴 09:00~18:00</span>
+          </li>
+          <li>
+            <span class="g-label">센터</span>
+            <a class="g-tel" href="tel:0415665320">041-566-5320</a>
+            <span class="g-hours">평일 09:00~18:00</span>
+          </li>
+          <li class="guide-loc">
+            <span class="g-label">위치</span>
+            <span class="g-val">충남 천안시 동남구 목천읍 충절로 577</span>
+          </li>
+          <li>
+            <span class="g-label">구조 상담</span>
+            <a class="g-tel" href="tel:01049996119">010-4999-6119</a>
+            <span class="g-hours">연중무휴 09:00~22:00</span>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Full animal directory -->
+    <section class="section-block list-section" id="listSection" aria-labelledby="listTitle">
+      <div class="list-head">
+        <div>
+          <h2 class="section-title" id="listTitle">보호동물 전체 목록</h2>
+          <p class="section-sub" id="listSub"></p>
+        </div>
+      </div>
+
+      <div id="syncBanner" class="sync-banner hidden"></div>
+      <div id="endedNote" class="ended-note hidden"></div>
+
+      <section class="controls-box" aria-label="검색 및 필터">
+        <div class="search-row">
+          <input type="text" id="searchInput" class="search-input" placeholder="이름, 공고번호, 품종으로 검색하세요" autocomplete="off">
+          <button type="button" id="searchBtn" class="search-btn">검색</button>
+        </div>
+        <div class="cat-bar">
+          <div class="cat-tabs" id="catTabs" role="tablist" aria-label="동물 분류"></div>
+          <select id="sortSelect" class="sort-select" aria-label="정렬 기준">
+            <option value="recent">최근 등록순</option>
+            <option value="oldest">오래된 순</option>
+            <option value="notice">공고번호순</option>
+            <option value="name">이름순</option>
+          </select>
+        </div>
+        <div class="chip-row" id="statusChips" aria-label="보호 상태 필터"></div>
+      </section>
+
+      <div class="result-meta">
+        <span id="resultCount">총 0마리</span>
+        <span id="resultHint">사진을 누르면 상세 정보를 볼 수 있어요</span>
+      </div>
+
+      <div class="grid" id="animalGrid" aria-label="보호동물 목록"></div>
+
+      <section class="api-guide-box">
+        <h3>천안시 동물보호센터 안내</h3>
+        <p>충청남도 천안시 동남구 목천읍 충절로 577 · 입양 상담 010-5913-5119 · 센터 041-566-5320</p>
+        <p>국가동물보호정보시스템(공공데이터포털)의 공고중·보호중 데이터를 매 30분마다 자동으로 불러와 보여 드립니다. 입양 문의는 위 입양 상담 번호로 연락해 주세요.</p>
+      </section>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>천안시 동물보호센터 · 충청남도 천안시 동남구 목천읍 충절로 577 · 대표 041-566-5320</p>
+    <p>데이터 출처: 국가동물보호정보시스템(공공데이터포털) · 일일 유기/유실현황: 센터 현황판(Google Sheet)<a class="staff-link" href="admin.html">직원 관리</a></p>
+  </div>
+</footer>
+
+<!-- Sheet full-table Modal -->
+<div id="sheetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sheetModalTitle">
+  <div class="modal-sheet modal-wide">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="sheetModalTitle">일일 유기/유실현황</div>
+        <div class="modal-sub" id="sheetModalDate"></div>
+      </div>
+      <button type="button" class="btn-ghost" id="closeSheetModal">닫기</button>
+    </div>
+    <div class="sheet-table-wrap" id="sheetTableWrap"></div>
+    <p class="modal-note" id="sheetModalNote"></p>
+    <div class="modal-actions">
+      <a class="btn-outline btn-sm" id="sheetSourceLink" href="https://docs.google.com/spreadsheets/d/1RQ2iSTWlBhBwERHhS9ZBn5wq8qLkbEGaNv-jfd8Ya1A/edit?usp=sharing" target="_blank" rel="noopener">원본 구글 시트 열기</a>
+    </div>
+  </div>
+</div>
+
+<!-- Animal detail Modal -->
+<div id="animalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="amModalTitle">
+  <div class="modal-sheet modal-wide">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="amModalTitle">보호동물 상세 정보</div>
+        <div class="modal-sub" id="amModalSub"></div>
+      </div>
+      <button type="button" class="btn-ghost" id="closeAnimalModal">닫기</button>
+    </div>
+    <div id="animalModalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const CATEGORIES = ["전체", "개", "고양이", "기타동물"];
+  const STATUSES = ["전체", "입양가능", "공고중", "보호중", "입양완료"];
+  const SHEET_FALLBACK_URL = "https://docs.google.com/spreadsheets/d/1RQ2iSTWlBhBwERHhS9ZBn5wq8qLkbEGaNv-jfd8Ya1A/edit?usp=sharing";
+  const SHELTER_TEL_CENTER = "041-566-5320";
+
+  const HERO_SLIDES = [
+    { src: "assets/hero-sign.jpg", alt: "천안시 동물보호센터 간판" },
+    { src: "assets/hero-lobby.jpg", alt: "천안시 동물보호센터 로비" },
+    { src: "assets/hero-facility.jpg", alt: "천안시 동물보호센터 건물 외관" }
+  ];
+
+  const ICON_ALL =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="4.5" y="4.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.6"/>' +
+    '<rect x="4.5" y="13.5" width="6" height="6" rx="1.6"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.6"/></svg>';
+  const ICON_DOG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M6.2 6.4C4.4 7 3.5 8.7 3.8 10.8c.2 1.5 1.2 2.4 2.4 2.3"/>' +
+    '<path d="M17.8 6.4c1.8.6 2.7 2.3 2.4 4.4-.2 1.5-1.2 2.4-2.4 2.3"/>' +
+    '<path d="M6.8 8.8c1.3-1.1 3.1-1.8 5.2-1.8s3.9.7 5.2 1.8c1 .9 1.6 2.2 1.6 3.8 0 1.4-.5 2.6-1.4 3.5-1 1-2.9 1.6-5.4 1.6s-4.4-.6-5.4-1.6c-.9-.9-1.4-2.1-1.4-3.5 0-1.6.6-2.9 1.6-3.8Z"/>' +
+    '<circle cx="9.7" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="14.3" cy="12" r=".9" fill="currentColor" stroke="none"/>' +
+    '<path d="M12 13.8v1"/><path d="M10.6 15.9c.4.5.9.7 1.4.7s1-.2 1.4-.7"/></svg>';
+  const ICON_CAT =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M6.2 9.6 5.3 4.4l3.9 2.5"/><path d="M17.8 9.6l.9-5.2-3.9 2.5"/>' +
+    '<path d="M6 9.6c-.8.9-1.2 2.1-1.2 3.5 0 3.3 2.8 5.7 7.2 5.7s7.2-2.4 7.2-5.7c0-1.4-.4-2.6-1.2-3.5"/>' +
+    '<circle cx="9.7" cy="12.2" r=".9" fill="currentColor" stroke="none"/><circle cx="14.3" cy="12.2" r=".9" fill="currentColor" stroke="none"/>' +
+    '<path d="M11 14.7 12 15.4l1-.7"/>' +
+    '<path d="M5.3 13.1 3 13.7M5.5 15.5 3.4 16.7M18.7 13.1l2.3.6M18.5 15.5l2.1 1.2"/></svg>';
+  const ICON_OTHER =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M9.5 10.3C8.7 8.5 8.3 5.9 9 4.3c.9.8 1.7 2.6 2 4.6"/>' +
+    '<path d="M14.5 10.3c.8-1.8 1.2-4.4.5-6-.9.8-1.7 2.6-2 4.6"/>' +
+    '<path d="M12 9.7c-3 0-5.3 2.5-5.3 5.3 0 2.7 2.1 4.5 5.3 4.5s5.3-1.8 5.3-4.5c0-2.8-2.3-5.3-5.3-5.3Z"/>' +
+    '<circle cx="10" cy="13.5" r=".9" fill="currentColor" stroke="none"/><circle cx="14" cy="13.5" r=".9" fill="currentColor" stroke="none"/>' +
+    '<path d="M11.1 15.7 12 16.3l.9-.6"/></svg>';
+
+  const SPECIES_ICON = { "개": ICON_DOG, "고양이": ICON_CAT, "기타동물": ICON_OTHER, "전체": ICON_ALL };
+  const SPECIES_CLASS = { "개": "dog", "고양이": "cat", "기타동물": "other" };
+  const SPECIES_BG = { "개": "#EAF2FA", "고양이": "#E8F5EC", "기타동물": "#FDF1EA" };
+
+  function makePortraitSvg(species, bg, coat, ear, accent, label) {
+    const safeLabel = String(label || "").replace(/[<>&"]/g, "");
+    let face = "";
+    if (species === "개") {
+      face =
+        '<ellipse cx="105" cy="145" rx="32" ry="52" transform="rotate(-18 105 145)" fill="' + ear + '"/>' +
+        '<ellipse cx="295" cy="145" rx="32" ry="52" transform="rotate(18 295 145)" fill="' + ear + '"/>' +
+        '<circle cx="200" cy="195" r="88" fill="' + coat + '"/>' +
+        '<ellipse cx="200" cy="222" rx="46" ry="34" fill="#fff8ee"/>' +
+        '<circle cx="166" cy="182" r="10" fill="#262320"/>' +
+        '<circle cx="169" cy="178" r="3.5" fill="#fff"/>' +
+        '<circle cx="234" cy="182" r="10" fill="#262320"/>' +
+        '<circle cx="237" cy="178" r="3.5" fill="#fff"/>' +
+        '<ellipse cx="200" cy="208" rx="14" ry="10" fill="#3a2f28"/>' +
+        '<path d="M182 224 Q200 242 218 224" stroke="#3a2f28" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="200" cy="238" rx="10" ry="12" fill="#e97f89"/>';
+    } else if (species === "고양이") {
+      face =
+        '<polygon points="122,162 135,88 184,132" fill="' + ear + '"/>' +
+        '<polygon points="134,154 142,106 172,135" fill="#f3c7c7"/>' +
+        '<polygon points="278,162 265,88 216,132" fill="' + ear + '"/>' +
+        '<polygon points="266,154 258,106 228,135" fill="#f3c7c7"/>' +
+        '<ellipse cx="200" cy="198" rx="88" ry="76" fill="' + coat + '"/>' +
+        '<ellipse cx="168" cy="188" rx="10" ry="12" fill="#262320"/>' +
+        '<circle cx="171" cy="183" r="3.5" fill="#fff"/>' +
+        '<ellipse cx="232" cy="188" rx="10" ry="12" fill="#262320"/>' +
+        '<circle cx="235" cy="183" r="3.5" fill="#fff"/>' +
+        '<polygon points="192,208 208,208 200,218" fill="#e28794"/>' +
+        '<path d="M184 224 Q200 236 200 220 Q200 236 216 224" stroke="#3a2f28" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<path d="M108 206 L152 212 M106 222 L152 222 M292 206 L248 212 M294 222 L248 222" stroke="#6d6258" stroke-width="3" stroke-linecap="round"/>';
+    } else {
+      face =
+        '<ellipse cx="166" cy="112" rx="22" ry="60" transform="rotate(-10 166 112)" fill="' + ear + '"/>' +
+        '<ellipse cx="166" cy="115" rx="11" ry="42" transform="rotate(-10 166 115)" fill="#f3cbd0"/>' +
+        '<ellipse cx="234" cy="112" rx="22" ry="60" transform="rotate(10 234 112)" fill="' + ear + '"/>' +
+        '<ellipse cx="234" cy="115" rx="11" ry="42" transform="rotate(10 234 115)" fill="#f3cbd0"/>' +
+        '<ellipse cx="200" cy="212" rx="82" ry="72" fill="' + coat + '"/>' +
+        '<circle cx="168" cy="202" r="9" fill="#262320"/>' +
+        '<circle cx="171" cy="198" r="3" fill="#fff"/>' +
+        '<circle cx="232" cy="202" r="9" fill="#262320"/>' +
+        '<circle cx="235" cy="198" r="3" fill="#fff"/>' +
+        '<circle cx="200" cy="222" r="7" fill="#e28794"/>' +
+        '<circle cx="148" cy="224" r="12" fill="#f7c8c8" opacity="0.7"/>' +
+        '<circle cx="252" cy="224" r="12" fill="#f7c8c8" opacity="0.7"/>';
+    }
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' +
+      '<rect width="400" height="400" fill="' + bg + '"/>' +
+      '<circle cx="200" cy="360" r="130" fill="' + accent + '" opacity="0.35"/>' +
+      face +
+      '<text x="200" y="368" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#5e4c36" opacity="0.72">' + safeLabel + '</text>' +
+      '</svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function placeholderFor(species, name) {
+    const bg = SPECIES_BG[species] || "#FDF1EA";
+    return makePortraitSvg(species, bg, "#FAF6EE", "#CBB597", "#E05A1E", name || "");
+  }
+
+  // ------------------------------------------------------------------
+  // State
+  // ------------------------------------------------------------------
+  let liveState = { loading: true, ok: false, error: null, data: null };
+  let endedState = { loaded: false, loading: false, ok: false, items: [], days: 120, error: null, data: null };
+  let sheetState = { ok: false };
+  let sheetTried = false;
+  const overlay = { loaded: false, overrides: {}, media: {} };
+
+  let selectedCategory = "전체";
+  let selectedStatus = "전체";
+  let searchQuery = "";
+  let sortMode = "recent";
+  let viewMode = "live"; // "live" | "ended"
+  let activeAnimalId = null;
+  let activeMediaIdx = 0;
+  let heroIdx = 0;
+  let toastTimer = null;
+
+  // ------------------------------------------------------------------
+  // Helpers
+  // ------------------------------------------------------------------
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 2600);
+  }
+
+  function upgradeImgUrl(raw) {
+    const u = String(raw || "").trim();
+    if (!u) return "";
+    if (u.indexOf("//") === 0) return "https:" + u;
+    if (u.indexOf("http://") === 0) return "https://" + u.slice("http://".length);
+    return u;
+  }
+
+  async function fetchJson(url) {
+    const resp = await fetch(url, { cache: "no-cache" });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return resp.json();
+  }
+
+  function makeAnimalImg(src, alt, species, name) {
+    const img = document.createElement("img");
+    img.alt = alt || "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.src = src || placeholderFor(species, name);
+    img.addEventListener("error", function onErr() {
+      img.removeEventListener("error", onErr);
+      img.src = placeholderFor(species, name);
+    });
+    return img;
+  }
+
+  // ------------------------------------------------------------------
+  // Supabase public overlay (optional)
+  // ------------------------------------------------------------------
+  function supabaseConfig() {
+    const cfg = window.SHELTER_CONFIG || {};
+    const url = String(cfg.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+    const key = String(cfg.SUPABASE_ANON_KEY || "").trim();
+    if (!url || !key) return null;
+    if (url.indexOf("https://") !== 0) return null;
+    if (/YOUR_|PLACEHOLDER|EXAMPLE/i.test(url) || /YOUR_|PLACEHOLDER|EXAMPLE/i.test(key)) return null;
+    return { url: url, key: key };
+  }
+
+  async function loadOverlay() {
+    const sb = supabaseConfig();
+    if (!sb) return; // config.js 미설정 → 기본 데이터만으로 동작
+    const headers = { apikey: sb.key, Authorization: "Bearer " + sb.key, Accept: "application/json" };
+    try {
+      const ovResp = await fetch(
+        sb.url + "/rest/v1/animal_overrides?select=desertion_no,status_override,public_note,updated_at",
+        { headers: headers }
+      );
+      if (ovResp.ok) {
+        const rows = await ovResp.json();
+        if (Array.isArray(rows)) {
+          rows.forEach(function (r) {
+            if (!r || !r.desertion_no) return;
+            overlay.overrides[r.desertion_no] = {
+              status: r.status_override || "",
+              note: r.public_note || "",
+              updated_at: r.updated_at || ""
+            };
+          });
+          overlay.loaded = true;
+        }
+      }
+      const mdResp = await fetch(
+        sb.url + "/rest/v1/animal_media?select=id,desertion_no,kind,url,caption,sort_order,created_at&is_public=eq.true&order=created_at.asc",
+        { headers: headers }
+      );
+      if (mdResp.ok) {
+        const rows = await mdResp.json();
+        if (Array.isArray(rows)) {
+          rows.forEach(function (r) {
+            if (!r || !r.desertion_no || !r.url) return;
+            if (!overlay.media[r.desertion_no]) overlay.media[r.desertion_no] = [];
+            overlay.media[r.desertion_no].push(r);
+          });
+          overlay.loaded = true;
+        }
+      }
+    } catch (_) {
+      // Supabase에 연결하지 못해도 공개 홈페이지는 기본 데이터로 정상 동작
+      return;
+    }
+    if (overlay.loaded) {
+      renderList();
+      if (activeAnimalId) renderAnimalModal();
+    }
+  }
+
+  function getOverride(id) {
+    return overlay.overrides[id] || null;
+  }
+
+  function getEffectiveStatus(a) {
+    const ov = getOverride(a.id);
+    return (ov && ov.status) ? ov.status : a.status;
+  }
+
+  function getPublicNote(a) {
+    const ov = getOverride(a.id);
+    return (ov && ov.note) ? ov.note : "";
+  }
+
+  function getExtraMedia(a) {
+    return (overlay.media[a.id] || []).slice();
+  }
+
+  function getMediaList(a) {
+    const base = (a.photoUrls || []).map(function (src, i) {
+      return { type: "photo", src: src, caption: a.name + " 사진 " + (i + 1) };
+    });
+    const extra = getExtraMedia(a).map(function (m) {
+      if (m.kind === "video") {
+        return { type: "video", url: upgradeImgUrl(m.url), caption: m.caption || "추가된 영상" };
+      }
+      return { type: "photo", src: upgradeImgUrl(m.url), caption: m.caption || "추가 사진" };
+    });
+    return base.concat(extra);
+  }
+
+  // ------------------------------------------------------------------
+  // Record mapping
+  // ------------------------------------------------------------------
+  function mapRecord(raw) {
+    return {
+      id: raw.id,
+      species: raw.sp || "기타동물",
+      noticeNo: raw.no || raw.id,
+      name: raw.nm || raw.no || raw.id,
+      breed: raw.br || "",
+      color: raw.cl || "",
+      age: raw.ag || "미상",
+      gender: raw.sx || "미상",
+      neuter: raw.nt || "미상",
+      weight: raw.wt || "-",
+      status: raw.st || "보호중",
+      registeredAt: raw.dt || "",
+      noticePeriod: raw.np || "",
+      specialMark: raw.mk || "",
+      place: raw.pl || "",
+      processState: raw.ps || "",
+      photoUrls: (raw.ph || []).map(upgradeImgUrl).filter(Boolean)
+    };
+  }
+
+  function getAllAnimals() {
+    if (viewMode === "ended") {
+      return (endedState.items || []).map(mapRecord);
+    }
+    const data = liveState.data;
+    return (data && Array.isArray(data.animals)) ? data.animals.map(mapRecord) : [];
+  }
+
+  function getLiveAnimals() {
+    const data = liveState.data;
+    return (data && Array.isArray(data.animals)) ? data.animals : [];
+  }
+
+  // ------------------------------------------------------------------
+  // Hero carousel
+  // ------------------------------------------------------------------
+  function buildHero() {
+    const track = document.getElementById("heroTrack");
+    track.textContent = "";
+    HERO_SLIDES.forEach(function (s, i) {
+      const slide = el("div", "hero-slide");
+      slide.setAttribute("data-label", s.alt);
+      const img = el("img");
+      img.src = s.src;
+      img.alt = s.alt;
+      img.draggable = false;
+      if (i !== 0) img.loading = "lazy";
+      img.addEventListener("error", function () { slide.classList.add("is-missing"); });
+      slide.appendChild(img);
+      slide.addEventListener("click", function () {
+        if (i === heroIdx) return;
+        heroIdx = i;
+        updateHero();
+      });
+      track.appendChild(slide);
+    });
+    updateHero();
+  }
+
+  function updateHero() {
+    const slides = document.querySelectorAll(".hero-slide");
+    const n = HERO_SLIDES.length;
+    const prevIdx = (heroIdx - 1 + n) % n;
+    const nextIdx = (heroIdx + 1) % n;
+    slides.forEach(function (slide, i) {
+      slide.classList.remove("is-center", "is-prev", "is-next", "is-hidden");
+      if (i === heroIdx) slide.classList.add("is-center");
+      else if (i === prevIdx) slide.classList.add("is-prev");
+      else if (i === nextIdx) slide.classList.add("is-next");
+      else slide.classList.add("is-hidden");
+      slide.setAttribute("aria-hidden", i === heroIdx ? "false" : "true");
+    });
+    document.getElementById("heroCounter").textContent = (heroIdx + 1) + " / " + n;
+  }
+
+  function heroGo(delta) {
+    const n = HERO_SLIDES.length;
+    heroIdx = (heroIdx + delta + n) % n;
+    updateHero();
+  }
+
+  function bindHeroControls() {
+    document.getElementById("heroPrev").addEventListener("click", function () { heroGo(-1); });
+    document.getElementById("heroNext").addEventListener("click", function () { heroGo(1); });
+    const vp = document.getElementById("heroViewport");
+    let sx = 0, sy = 0, tracking = false;
+    vp.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+    vp.addEventListener("touchend", function (e) {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - sx;
+      const dy = t.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        heroGo(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+    // 데스크톱 마우스 드래그로도 넘길 수 있게
+    let mouseDownX = null;
+    vp.addEventListener("mousedown", function (e) { mouseDownX = e.clientX; });
+    vp.addEventListener("mouseup", function (e) {
+      if (mouseDownX === null) return;
+      const dx = e.clientX - mouseDownX;
+      mouseDownX = null;
+      if (Math.abs(dx) > 50) heroGo(dx < 0 ? 1 : -1);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Quick menu (exactly 4 items)
+  // ------------------------------------------------------------------
+  function buildQuickMenu() {
+    const row = document.getElementById("quickRow");
+    row.textContent = "";
+    CATEGORIES.forEach(function (cat) {
+      const btn = el("button", "quick-item");
+      btn.type = "button";
+      btn.setAttribute("data-cat", cat);
+      btn.setAttribute("aria-pressed", "false");
+      const ico = el("span", "quick-ico");
+      ico.innerHTML = SPECIES_ICON[cat] || ICON_ALL;
+      btn.appendChild(ico);
+      btn.appendChild(el("span", "quick-label", cat));
+      btn.addEventListener("click", function () { applyCategory(cat, true); });
+      row.appendChild(btn);
+    });
+  }
+
+  function updateQuickActive() {
+    document.querySelectorAll(".quick-item").forEach(function (btn) {
+      const cat = btn.getAttribute("data-cat");
+      const active = viewMode === "live" && selectedCategory === cat;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Summary cards
+  // ------------------------------------------------------------------
+  function renderSummaryCards() {
+    const list = getLiveAnimals();
+    const counts = { "개": 0, "고양이": 0, "기타동물": 0 };
+    list.forEach(function (a) {
+      const sp = a.sp || a.species;
+      if (counts[sp] !== undefined) counts[sp]++;
+    });
+    const grid = document.getElementById("summaryGrid");
+    grid.textContent = "";
+    ["개", "고양이", "기타동물"].forEach(function (cat) {
+      const btn = el("button", "summary-card accent-" + SPECIES_CLASS[cat]);
+      btn.type = "button";
+      const countText = liveState.loading ? "불러오는 중" : (counts[cat] + "마리");
+      btn.setAttribute("aria-label", cat + " " + countText + " 자세히 보기");
+      const line = el("span", "summary-line");
+      const ico = el("span", "summary-ico");
+      ico.innerHTML = SPECIES_ICON[cat];
+      line.appendChild(ico);
+      const textWrap = el("span", "summary-text");
+      textWrap.appendChild(el("span", "summary-name", cat));
+      textWrap.appendChild(el("span", "summary-dot", "·"));
+      textWrap.appendChild(el("span", "summary-count", countText));
+      line.appendChild(textWrap);
+      btn.appendChild(line);
+      const more = el("span", "summary-more");
+      more.appendChild(el("span", "", "자세히 보기"));
+      more.appendChild(el("span", "", "›"));
+      btn.appendChild(more);
+      btn.addEventListener("click", function () { applyCategory(cat, true); });
+      grid.appendChild(btn);
+    });
+    const syncedEl = document.getElementById("syncedAt");
+    const data = liveState.data;
+    if (syncedEl) {
+      syncedEl.textContent = (data && data.synced_at) ? (data.synced_at + " 기준") : "실시간 연동";
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Google Sheet 현황판 (data/sheet.json)
+  // ------------------------------------------------------------------
+  function normalizeSheet(s) {
+    if (!s || typeof s !== "object" || !s.ok) return { ok: false };
+    return {
+      ok: true,
+      date: s.date || "",
+      summary: Array.isArray(s.summary) ? s.summary : [],
+      groups: Array.isArray(s.groups) ? s.groups : null,
+      columns: Array.isArray(s.columns) ? s.columns : null,
+      title: s.title || "천안시 반려동물(유기/유실) 처리 현황",
+      updated: s.updated || "",
+      source_url: s.source_url || SHEET_FALLBACK_URL
+    };
+  }
+
+  function renderSheetCard() {
+    const dateEl = document.getElementById("sheetDate");
+    const box = document.getElementById("sheetSummary");
+    const noteEl = document.getElementById("sheetNote");
+    box.textContent = "";
+    dateEl.textContent = sheetState.ok ? (sheetState.date || "") : "";
+    if (!sheetState.ok) {
+      box.appendChild(el("p", "sheet-empty", sheetTried
+        ? "현황판을 불러오지 못했어요. ‘자세히 보기’에서 원본 구글 시트를 확인해 주세요."
+        : "현황판을 불러오는 중이에요…"));
+      noteEl.textContent = "";
+      return;
+    }
+    const table = el("table", "mini-table");
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    ["구분", "입소", "처리", "보호", "입양률"].forEach(function (t) { hr.appendChild(el("th", "", t)); });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    const tbody = document.createElement("tbody");
+    sheetState.summary.forEach(function (r) {
+      const tr = document.createElement("tr");
+      tr.appendChild(el("td", "mt-label", r.label || ""));
+      tr.appendChild(el("td", "", r["in"] || "-"));
+      tr.appendChild(el("td", "", r.out || "-"));
+      tr.appendChild(el("td", "", r.care || "-"));
+      tr.appendChild(el("td", "mt-rate", r.rate || "-"));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    box.appendChild(table);
+    noteEl.textContent = "센터 현황판(Google Sheet) 기준";
+  }
+
+  function renderSheetModal() {
+    const wrap = document.getElementById("sheetTableWrap");
+    const dateEl = document.getElementById("sheetModalDate");
+    const noteEl = document.getElementById("sheetModalNote");
+    const linkEl = document.getElementById("sheetSourceLink");
+    wrap.textContent = "";
+    dateEl.textContent = sheetState.ok ? (sheetState.date || "") : "";
+    linkEl.href = sheetState.ok && sheetState.source_url ? sheetState.source_url : SHEET_FALLBACK_URL;
+    if (!sheetState.ok || !sheetState.groups) {
+      const msg = !sheetState.ok
+        ? "현황판을 불러오지 못했어요. 아래 '원본 구글 시트 열기'에서 확인해 주세요."
+        : "전체 표는 아래 '원본 구글 시트 열기'에서도 확인할 수 있어요.";
+      wrap.appendChild(el("p", "sheet-empty", msg));
+      noteEl.textContent = "";
+      return;
+    }
+    const cols = sheetState.columns && sheetState.columns.length === 12
+      ? sheetState.columns
+      : ["구분", "축종", "입소", "소계", "귀가", "입양", "기증", "자연사", "기타", "보호", "입양률", "비고"];
+    const table = el("table", "full-table");
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    cols.forEach(function (c, idx) {
+      let label = String(c || "");
+      if (idx === 0) label = "구분";
+      else if (idx === 1) label = "축종";
+      else if (idx === 2) label = "입소";
+      else if (idx === 3) label = "소계";
+      else if (idx === 9) label = "보호";
+      else if (idx === 10) label = "입양률";
+      else if (idx === 11) label = "비고";
+      hr.appendChild(el("th", "", label));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    const tbody = document.createElement("tbody");
+    sheetState.groups.forEach(function (g) {
+      (g.rows || []).forEach(function (row, i) {
+        const tr = document.createElement("tr");
+        tr.appendChild(el("td", "ft-group", i === 0 ? g.label : ""));
+        tr.appendChild(el("td", "ft-kind", row.kind || ""));
+        (row.vals || []).forEach(function (v) { tr.appendChild(el("td", "", v === "" ? "-" : v)); });
+        tr.appendChild(el("td", "ft-rate", row.rate || "-"));
+        tr.appendChild(el("td", "ft-note", row.note || ""));
+        tbody.appendChild(tr);
+      });
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    noteEl.textContent = "단위: 마릿수" +
+      (sheetState.updated ? " · 현황판 확인 " + sheetState.updated : "") +
+      " · 센터 현황판(Google Sheet)에서 불러온 값이에요.";
+  }
+
+  async function loadSheet() {
+    try {
+      const j = await fetchJson("data/sheet.json");
+      if (j && j.ok) sheetState = normalizeSheet(j);
+    } catch (_) {
+      sheetState = { ok: false };
+    }
+    sheetTried = true;
+    renderSheetCard();
+    const modal = document.getElementById("sheetModal");
+    if (!modal.classList.contains("hidden")) renderSheetModal();
+  }
+
+  function openSheetModal() {
+    const modal = document.getElementById("sheetModal");
+    modal.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    renderSheetModal();
+  }
+
+  function closeSheetModal() {
+    document.getElementById("sheetModal").classList.add("hidden");
+    if (document.getElementById("animalModal").classList.contains("hidden")) {
+      document.body.classList.remove("modal-open");
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Initial data
+  // ------------------------------------------------------------------
+  async function loadLiveData() {
+    liveState.loading = true;
+    renderSummaryCards();
+    renderList();
+    try {
+      const j = await fetchJson("data/animals.json");
+      if (!j || !Array.isArray(j.animals)) throw new Error("bad data");
+      liveState.data = j;
+      liveState.ok = true;
+      liveState.error = null;
+    } catch (_) {
+      liveState.ok = false;
+      liveState.error = "보호동물 정보를 불러오지 못했어요.";
+    }
+    liveState.loading = false;
+    renderSummaryCards();
+    renderList();
+  }
+
+  async function loadEnded(force) {
+    if (endedState.loading) return;
+    if (endedState.loaded && !force) return;
+    endedState.loading = true;
+    endedState.error = null;
+    if (viewMode === "ended") renderList();
+    try {
+      const j = await fetchJson("data/ended.json");
+      if (!j || !Array.isArray(j.items)) throw new Error("bad data");
+      endedState.data = j;
+      endedState.items = j.items;
+      endedState.ok = true;
+      endedState.loaded = true;
+      endedState.days = j.days || 120;
+      endedState.error = null;
+    } catch (_) {
+      endedState.ok = false;
+      endedState.loaded = true;
+      endedState.error = "보호종료 동물 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+    }
+    endedState.loading = false;
+    if (viewMode === "ended") renderList();
+  }
+
+  // ------------------------------------------------------------------
+  // Navigation / filtering
+  // ------------------------------------------------------------------
+  function updateNavActive() {
+    document.querySelectorAll(".nav-tab").forEach(function (btn) {
+      const nav = btn.getAttribute("data-nav");
+      let active = false;
+      if (nav === "ended") active = viewMode === "ended";
+      else active = viewMode === "live" && selectedCategory === nav;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  function scrollToList() {
+    const section = document.getElementById("listSection");
+    if (!section) return;
+    const top = section.getBoundingClientRect().top + (window.pageYOffset || 0) - 108;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
+  function applyCategory(cat, scroll) {
+    viewMode = "live";
+    selectedCategory = cat;
+    selectedStatus = "전체";
+    searchQuery = "";
+    const si = document.getElementById("searchInput");
+    if (si) si.value = "";
+    updateNavActive();
+    updateQuickActive();
+    renderList();
+    if (scroll) scrollToList();
+  }
+
+  function applyEndedTab() {
+    viewMode = "ended";
+    selectedCategory = "전체";
+    selectedStatus = "전체";
+    searchQuery = "";
+    const si = document.getElementById("searchInput");
+    if (si) si.value = "";
+    updateNavActive();
+    updateQuickActive();
+    renderList();
+    scrollToList();
+    loadEnded(false);
+  }
+
+  function updateSyncInfo() {
+    const banner = document.getElementById("syncBanner");
+    if (!banner) return;
+    if (liveState.error && getLiveAnimals().length === 0) {
+      banner.textContent = liveState.error + " 잠시 후 다시 열어 주세요.";
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Render list
+  // ------------------------------------------------------------------
+  function renderList() {
+    updateNavActive();
+    updateQuickActive();
+    updateSyncInfo();
+
+    const isEnded = viewMode === "ended";
+    const liveData = liveState.data || {};
+    document.getElementById("listTitle").textContent = isEnded ? "보호종료 동물" : "보호동물 전체 목록";
+    document.getElementById("listSub").textContent = isEnded
+      ? "최근 " + (endedState.days || 120) + "일 보호종료 동물 · 국가동물보호정보시스템 기준"
+      : "국가동물보호정보시스템 연동 · " + (liveData.start_date || "2025-01-01") + " ~ 현재" +
+        (liveData.synced_at ? " · " + liveData.synced_at + " 기준" : "");
+    document.getElementById("resultHint").textContent = isEnded
+      ? "보호가 끝난 아이들의 최근 기록이에요"
+      : "사진을 누르면 상세 정보를 볼 수 있어요";
+
+    const endedNote = document.getElementById("endedNote");
+    if (isEnded && endedState.loaded && endedState.ok) {
+      const items = endedState.items || [];
+      const adopted = items.filter(function (x) { return x.st === "입양완료"; }).length;
+      endedNote.textContent = "입양완료 " + adopted + "마리 · 그 외 보호종료 " + (items.length - adopted) +
+        "마리 (반환·기증·자연사·안락사·방사 등) · 최근 " + (endedState.days || 120) + "일 기준";
+      endedNote.classList.remove("hidden");
+    } else {
+      endedNote.classList.add("hidden");
+    }
+
+    const all = getAllAnimals();
+
+    // Category tabs
+    const catTabs = document.getElementById("catTabs");
+    catTabs.textContent = "";
+    CATEGORIES.forEach(function (cat) {
+      const count = cat === "전체" ? all.length : all.filter(function (a) { return a.species === cat; }).length;
+      const btn = el("button", "cat-tab" + (selectedCategory === cat ? " active" : ""));
+      btn.type = "button";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", selectedCategory === cat ? "true" : "false");
+      btn.appendChild(el("span", "", cat));
+      btn.appendChild(el("span", "cat-count", liveState.loading && !isEnded && cat === "전체" ? "…" : count));
+      btn.addEventListener("click", function () {
+        selectedCategory = cat;
+        renderList();
+      });
+      catTabs.appendChild(btn);
+    });
+
+    // Status chips (EXACTLY: 전체 / 입양가능 / 공고중 / 보호중 / 입양완료)
+    const chipRow = document.getElementById("statusChips");
+    chipRow.textContent = "";
+    STATUSES.forEach(function (st) {
+      const btn = el("button", "chip" + (selectedStatus === st ? " active" : ""), st);
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", selectedStatus === st ? "true" : "false");
+      btn.addEventListener("click", function () {
+        selectedStatus = st;
+        renderList();
+      });
+      chipRow.appendChild(btn);
+    });
+
+    const grid = document.getElementById("animalGrid");
+    grid.textContent = "";
+
+    if (!isEnded && liveState.loading) {
+      document.getElementById("resultCount").textContent = "불러오는 중…";
+      const box = el("div", "empty-state");
+      box.appendChild(el("div", "", "보호동물 정보를 불러오는 중이에요…"));
+      grid.appendChild(box);
+      return;
+    }
+    if (!isEnded && liveState.error && getLiveAnimals().length === 0) {
+      document.getElementById("resultCount").textContent = "0마리";
+      const box = el("div", "empty-state");
+      box.appendChild(el("div", "", liveState.error));
+      const retry = el("button", "btn-outline btn-sm", "다시 불러오기");
+      retry.type = "button";
+      retry.style.marginTop = "12px";
+      retry.addEventListener("click", function () { loadLiveData(); });
+      box.appendChild(retry);
+      grid.appendChild(box);
+      return;
+    }
+    if (isEnded && !endedState.loaded && endedState.loading) {
+      document.getElementById("resultCount").textContent = "불러오는 중…";
+      const box = el("div", "empty-state");
+      box.appendChild(el("div", "", "보호종료 동물을 불러오는 중이에요…"));
+      grid.appendChild(box);
+      return;
+    }
+    if (isEnded && endedState.loaded && !endedState.ok) {
+      document.getElementById("resultCount").textContent = "0마리";
+      const box = el("div", "empty-state");
+      box.appendChild(el("div", "", endedState.error || "보호종료 동물 정보를 불러오지 못했어요."));
+      const retry = el("button", "btn-outline btn-sm", "다시 불러오기");
+      retry.type = "button";
+      retry.style.marginTop = "12px";
+      retry.addEventListener("click", function () {
+        endedState.loaded = false;
+        renderList();
+        loadEnded(true);
+      });
+      box.appendChild(retry);
+      grid.appendChild(box);
+      return;
+    }
+
+    // Filter
+    const q = searchQuery.trim().toLowerCase();
+    let filtered = all.filter(function (a) {
+      if (selectedCategory !== "전체" && a.species !== selectedCategory) return false;
+      const st = getEffectiveStatus(a);
+      if (selectedStatus !== "전체" && st !== selectedStatus) return false;
+      if (q) {
+        const hay = [a.name, a.noticeNo, a.breed, a.species].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    // Sort (tie-break by noticeNo)
+    filtered.sort(function (a, b) {
+      if (sortMode === "oldest") {
+        return String(a.registeredAt || "").localeCompare(String(b.registeredAt || "")) ||
+          String(a.noticeNo || "").localeCompare(String(b.noticeNo || ""), "ko");
+      }
+      if (sortMode === "notice") return String(a.noticeNo).localeCompare(String(b.noticeNo), "ko");
+      if (sortMode === "name") return String(a.name).localeCompare(String(b.name), "ko");
+      return String(b.registeredAt || "").localeCompare(String(a.registeredAt || "")) ||
+        String(b.noticeNo || "").localeCompare(String(a.noticeNo || ""), "ko");
+    });
+
+    document.getElementById("resultCount").textContent = "총 " + filtered.length + "마리";
+
+    if (filtered.length === 0) {
+      const empty = el("div", "empty-state");
+      empty.appendChild(el("div", "", "조건에 맞는 아이가 아직 없어요."));
+      grid.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(function (a) {
+      const st = getEffectiveStatus(a);
+      const coverSrc = (a.photoUrls && a.photoUrls[0]) || "";
+      const pubNote = getPublicNote(a);
+      const extraMedia = getExtraMedia(a);
+
+      const card = el("button", "card");
+      card.type = "button";
+      card.setAttribute("aria-label", a.name + " " + a.noticeNo + " 상세 보기");
+      card.addEventListener("click", function () { openAnimalModal(a.id); });
+
+      const frame = el("div", "photo-frame");
+      frame.setAttribute("data-status", st);
+      frame.appendChild(makeAnimalImg(coverSrc, a.name + " (" + a.noticeNo + ")", a.species, a.name));
+      const sp = el("span", "status-pill", st);
+      sp.setAttribute("data-status", st);
+      frame.appendChild(sp);
+      if (pubNote) {
+        frame.appendChild(el("span", "note-badge", "입양 안내"));
+      } else if (extraMedia.length > 0) {
+        frame.appendChild(el("span", "note-badge", "사진 +" + extraMedia.length));
+      }
+
+      card.appendChild(frame);
+      card.appendChild(el("div", "card-name", a.name));
+      card.appendChild(el("div", "card-notice", a.noticeNo));
+      card.appendChild(el("div", "card-meta", (a.breed || a.species) + " · " + (a.gender || "미상") + " · " + (a.age || "미상")));
+      grid.appendChild(card);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Animal detail modal
+  // ------------------------------------------------------------------
+  function openAnimalModal(id) {
+    activeAnimalId = id;
+    activeMediaIdx = 0;
+    renderAnimalModal();
+    document.getElementById("animalModal").classList.remove("hidden");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeAnimalModal() {
+    activeAnimalId = null;
+    document.getElementById("animalModal").classList.add("hidden");
+    if (document.getElementById("sheetModal").classList.contains("hidden")) {
+      document.body.classList.remove("modal-open");
+    }
+  }
+
+  function renderAnimalModal() {
+    const modal = document.getElementById("animalModal");
+    if (!modal || modal.classList.contains("hidden")) return;
+    const all = getAllAnimals();
+    const animal = all.find(function (a) { return a.id === activeAnimalId; });
+    const body = document.getElementById("animalModalBody");
+    const sub = document.getElementById("amModalSub");
+    body.textContent = "";
+    if (!animal) {
+      closeAnimalModal();
+      return;
+    }
+
+    const st = getEffectiveStatus(animal);
+    const media = getMediaList(animal);
+    if (activeMediaIdx >= media.length) activeMediaIdx = 0;
+    const pubNote = getPublicNote(animal);
+    const shelterInfo = (liveState.data && liveState.data.shelter_info) || {};
+    const shelterName = shelterInfo.name || "천안시 동물보호센터";
+    const shelterAddr = shelterInfo.addr || "충청남도 천안시 동남구 목천읍 충절로 577";
+
+    document.getElementById("amModalTitle").textContent = animal.name;
+    sub.textContent = animal.species + " · " + animal.noticeNo;
+
+    const layout = el("div", "am-layout");
+
+    // ----- Left: media -----
+    const mediaCol = el("div", "am-media-col");
+    const viewer = el("div", "viewer-box");
+    const cur = media[activeMediaIdx];
+    if (cur && cur.type === "video") {
+      const vCard = el("div", "video-preview-card");
+      vCard.appendChild(el("div", "video-play-circle", "▶"));
+      vCard.appendChild(el("div", "", cur.caption || "추가된 영상"));
+      const link = document.createElement("a");
+      link.href = cur.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.className = "btn-primary";
+      link.style.textDecoration = "none";
+      link.textContent = "영상 열기";
+      vCard.appendChild(link);
+      viewer.appendChild(vCard);
+    } else if (cur && cur.src) {
+      viewer.appendChild(makeAnimalImg(cur.src, cur.caption || animal.name, animal.species, animal.name));
+    } else {
+      viewer.appendChild(makeAnimalImg("", animal.name, animal.species, animal.name));
+    }
+    if (media.length > 1) {
+      const prevBtn = el("button", "viewer-nav prev", "‹");
+      prevBtn.type = "button";
+      prevBtn.setAttribute("aria-label", "이전 사진");
+      prevBtn.addEventListener("click", function () {
+        activeMediaIdx = (activeMediaIdx - 1 + media.length) % media.length;
+        renderAnimalModal();
+      });
+      const nextBtn = el("button", "viewer-nav next", "›");
+      nextBtn.type = "button";
+      nextBtn.setAttribute("aria-label", "다음 사진");
+      nextBtn.addEventListener("click", function () {
+        activeMediaIdx = (activeMediaIdx + 1) % media.length;
+        renderAnimalModal();
+      });
+      viewer.appendChild(prevBtn);
+      viewer.appendChild(nextBtn);
+      viewer.appendChild(el("span", "media-counter", (activeMediaIdx + 1) + " / " + media.length));
+    }
+    mediaCol.appendChild(viewer);
+
+    if (media.length > 1) {
+      const strip = el("div", "thumb-strip");
+      media.forEach(function (m, idx) {
+        const th = el("button", "thumb" + (idx === activeMediaIdx ? " active" : ""));
+        th.type = "button";
+        th.setAttribute("aria-label", (idx + 1) + "번째 사진 보기");
+        th.addEventListener("click", function () {
+          activeMediaIdx = idx;
+          renderAnimalModal();
+        });
+        if (m.type === "video") {
+          th.textContent = "▶ 영상";
+        } else {
+          th.appendChild(makeAnimalImg(m.src, (idx + 1) + "번째 사진", animal.species, animal.name));
+        }
+        strip.appendChild(th);
+      });
+      mediaCol.appendChild(strip);
+    }
+    layout.appendChild(mediaCol);
+
+    // ----- Right: info -----
+    const infoCol = el("div", "am-info-col");
+
+    const statusRow = el("div", "am-status-row");
+    const badge = el("span", "detail-badge", st);
+    badge.setAttribute("data-status", st);
+    statusRow.appendChild(badge);
+    statusRow.appendChild(el("span", "am-species", animal.species + (animal.breed ? " · " + animal.breed : "")));
+    infoCol.appendChild(statusRow);
+
+    infoCol.appendChild(el("h3", "am-name", animal.name));
+    infoCol.appendChild(el("div", "am-notice", "공고번호 " + animal.noticeNo));
+
+    const specs = el("div", "spec-strip");
+    [
+      ["품종", animal.breed || animal.species || "-"],
+      ["나이", animal.age || "미상"],
+      ["성별", animal.gender || "미상"],
+      ["중성화", animal.neuter || "미상"],
+      ["체중", animal.weight || "-"],
+      ["털색", animal.color || "-"],
+      ["접수일", animal.registeredAt || "-"],
+      ["상태", st]
+    ].forEach(function (pair) {
+      const item = el("div", "spec-item");
+      item.appendChild(el("div", "spec-label", pair[0]));
+      item.appendChild(el("div", "spec-val", pair[1]));
+      specs.appendChild(item);
+    });
+    infoCol.appendChild(specs);
+
+    if (pubNote) {
+      const noteBox = el("div", "public-note-box");
+      noteBox.appendChild(el("div", "public-note-label", "입양 안내"));
+      noteBox.appendChild(el("div", "public-note-text", pubNote));
+      infoCol.appendChild(noteBox);
+    }
+
+    const markBox = el("div", "gold-pill-box");
+    markBox.appendChild(el("div", "gold-pill-label", "등록 특이사항"));
+    markBox.appendChild(el("div", "gold-pill-body", animal.specialMark || "국가동물보호정보시스템에 등록된 특이사항이 없어요."));
+    infoCol.appendChild(markBox);
+
+    const ruled = el("div", "ruled-list");
+    const ruledRows = [
+      ["접수번호", animal.id],
+      ["공고기간", animal.noticePeriod],
+      ["발견 / 구조 장소", animal.place],
+      ["보호센터", shelterName],
+      ["센터 주소", shelterAddr]
+    ];
+    if (animal.processState) ruledRows.push(["처리 상태", animal.processState]);
+    ruledRows.forEach(function (pair) {
+      if (!pair[1]) return;
+      const row = el("div", "ruled-row");
+      row.appendChild(el("div", "ruled-label", pair[0]));
+      row.appendChild(el("div", "ruled-val", pair[1]));
+      ruled.appendChild(row);
+    });
+    infoCol.appendChild(ruled);
+
+    const contactRow = el("div", "am-contact-row");
+    const telAdopt = document.createElement("a");
+    telAdopt.href = "tel:01059135119";
+    telAdopt.className = "btn-primary btn-sm";
+    telAdopt.textContent = "입양 상담 010-5913-5119";
+    contactRow.appendChild(telAdopt);
+    const telCenter = document.createElement("a");
+    telCenter.href = "tel:0415665320";
+    telCenter.className = "btn-outline btn-sm";
+    telCenter.textContent = "센터 " + SHELTER_TEL_CENTER;
+    contactRow.appendChild(telCenter);
+    infoCol.appendChild(contactRow);
+
+    layout.appendChild(infoCol);
+    body.appendChild(layout);
+  }
+
+  // ------------------------------------------------------------------
+  // Event bindings
+  // ------------------------------------------------------------------
+  document.getElementById("goHomeBtn").addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.querySelectorAll(".nav-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const nav = btn.getAttribute("data-nav");
+      if (nav === "ended") {
+        applyEndedTab();
+      } else {
+        applyCategory(nav, true);
+      }
+    });
+  });
+
+  document.getElementById("searchInput").addEventListener("input", function (e) {
+    searchQuery = e.target.value;
+    renderList();
+  });
+  document.getElementById("searchBtn").addEventListener("click", function () {
+    searchQuery = document.getElementById("searchInput").value;
+    renderList();
+  });
+  document.getElementById("sortSelect").addEventListener("change", function (e) {
+    sortMode = e.target.value;
+    renderList();
+  });
+
+  // Sheet modal
+  document.getElementById("openSheetBtn").addEventListener("click", openSheetModal);
+  document.getElementById("closeSheetModal").addEventListener("click", closeSheetModal);
+  document.getElementById("sheetModal").addEventListener("click", function (e) {
+    if (e.target === e.currentTarget) closeSheetModal();
+  });
+
+  // Animal modal
+  document.getElementById("closeAnimalModal").addEventListener("click", closeAnimalModal);
+  document.getElementById("animalModal").addEventListener("click", function (e) {
+    if (e.target === e.currentTarget) closeAnimalModal();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!document.getElementById("animalModal").classList.contains("hidden")) closeAnimalModal();
+    else if (!document.getElementById("sheetModal").classList.contains("hidden")) closeSheetModal();
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) loadSheet();
+  });
+
+  // ------------------------------------------------------------------
+  // Initial render
+  // ------------------------------------------------------------------
+  buildHero();
+  bindHeroControls();
+  buildQuickMenu();
+  renderSummaryCards();
+  renderSheetCard();
+  renderList();
+  updateNavActive();
+  updateQuickActive();
+  loadLiveData();
+  loadSheet();
+  loadOverlay();
+})();
+</script>
+</body>
+</html>

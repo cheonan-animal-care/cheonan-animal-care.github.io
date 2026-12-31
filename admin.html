@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>직원 관리 · 천안시 동물보호센터</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="assets/cheonan-logo.png">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-soft: #F5EFE6;
+    --accent: #E05A1E;
+    --accent-hover: #C24812;
+    --accent-text: #B43F0E;
+    --accent-tint: #FDF1EA;
+    --accent-line: #F3C6AE;
+    --blue: #005AAB;
+    --blue-tint: #EAF2FA;
+    --green: #1E9C46;
+    --green-deep: #17803A;
+    --green-tint: #E8F5EC;
+    --orange: #E05A1E;
+    --orange-tint: #FDF1EA;
+    --line: #EAE3D7;
+    --ink: #262320;
+    --muted: #6E675F;
+    --danger: #C64538;
+    --st-adopt: #C24812;
+    --st-notice: #A9651A;
+    --st-protect: #17803A;
+    --st-done: #005AAB;
+    --st-ended: #6E675F;
+    --shadow: 0 8px 24px rgba(60, 42, 20, 0.08);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; padding: 0; }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  .hidden { display: none !important; }
+  .muted-line { font-size: 13px; color: var(--muted); padding: 6px 2px; }
+
+  /* Header */
+  .admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--line);
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-height: 60px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
+  .brand-logo { height: 26px; width: auto; display: block; }
+  .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .admin-badge {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--accent);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .whoami { font-size: 12px; color: var(--muted); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 0 14px;
+    min-height: 44px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-outline {
+    background: var(--surface);
+    color: var(--accent-text);
+    border: 1.5px solid var(--accent-line);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 0 14px;
+    min-height: 44px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-outline:hover { background: var(--accent-tint); }
+  .btn-ghost {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 10px;
+    min-height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover { background: var(--surface-soft); color: var(--ink); }
+  .btn-sm { min-height: 38px; font-size: 13px; padding: 0 13px; }
+  .btn-primary:disabled, .btn-outline:disabled { opacity: 0.55; cursor: default; }
+
+  /* Panels (setup / login) */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 22px;
+    margin: 26px auto;
+    max-width: 720px;
+    box-shadow: var(--shadow);
+  }
+  .panel h1 { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: var(--ink); }
+  .panel .lead { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+  .panel h2 { font-size: 15px; margin: 18px 0 6px; color: var(--ink); }
+  .setup-steps { margin: 0; padding-left: 20px; font-size: 14px; color: #3F3A34; }
+  .setup-steps li { margin-bottom: 8px; }
+  .setup-steps code, .panel code {
+    background: var(--surface-soft);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 12.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .setup-note {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-line);
+    font-size: 13px;
+    color: var(--accent-text);
+  }
+
+  .form-stack { display: flex; flex-direction: column; gap: 10px; max-width: 380px; }
+  .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    background: var(--bg);
+    outline: none;
+  }
+  .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--accent); background: var(--surface); }
+  .field-textarea { resize: vertical; }
+  .form-error {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #FDEDEA;
+    border: 1px solid #F0BDB5;
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* App layout */
+  .admin-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 18px 0 40px;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .admin-layout { grid-template-columns: 360px minmax(0, 1fr); gap: 20px; }
+  }
+  .list-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    min-width: 0;
+  }
+  @media (min-width: 900px) {
+    .list-panel { position: sticky; top: 78px; max-height: calc(100vh - 96px); display: flex; flex-direction: column; }
+    .admin-list { overflow-y: auto; }
+  }
+  .list-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .list-controls .search-input {
+    width: 100%;
+    height: 42px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 0 12px;
+    background: var(--bg);
+    font-size: 14px;
+    outline: none;
+  }
+  .list-controls .search-input:focus { border-color: var(--accent); background: var(--surface); }
+  .list-controls .select-row { display: flex; gap: 8px; }
+  .list-controls .select-row select { flex: 1; min-width: 0; height: 38px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; }
+  .list-count { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
+  .list-count b { color: var(--ink); }
+
+  .admin-list { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .animal-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 7px 8px;
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    background: var(--bg);
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .animal-row:hover { background: var(--surface-soft); }
+  .animal-row.active { border-color: var(--accent); background: var(--accent-tint); }
+  .ar-thumb {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #EFE8DD;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .ar-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ar-main { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+  .ar-name { font-size: 14px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ar-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ar-status {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--st-notice);
+    flex-shrink: 0;
+  }
+  .ar-status[data-status="입양가능"] { background: var(--st-adopt); }
+  .ar-status[data-status="공고중"] { background: var(--st-notice); }
+  .ar-status[data-status="보호중"] { background: var(--st-protect); }
+  .ar-status[data-status="입양완료"] { background: var(--st-done); }
+  .ar-status[data-status="보호종료"] { background: var(--st-ended); }
+  .empty-list { padding: 24px 10px; text-align: center; font-size: 13px; color: var(--muted); }
+
+  .editor-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    min-width: 0;
+  }
+  .empty-state {
+    border: 1.5px dashed var(--accent-line);
+    border-radius: var(--radius);
+    padding: 44px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .editor-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent-line);
+    margin-bottom: 14px;
+  }
+  .editor-title { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+  .editor-sub { font-size: 12.5px; font-weight: 700; color: var(--accent-text); margin-top: 2px; }
+  .detail-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    background: var(--st-notice);
+  }
+  .detail-badge[data-status="입양가능"] { background: var(--st-adopt); }
+  .detail-badge[data-status="공고중"] { background: var(--st-notice); }
+  .detail-badge[data-status="보호중"] { background: var(--st-protect); }
+  .detail-badge[data-status="입양완료"] { background: var(--st-done); }
+  .detail-badge[data-status="보호종료"] { background: var(--st-ended); }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  @media (min-width: 560px) {
+    .kv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .kv-grid > div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+  .kv-grid .kv-wide { grid-column: span 2; }
+  @media (min-width: 560px) {
+    .kv-grid .kv-wide { grid-column: span 4; }
+  }
+  .kv-grid span { display: block; font-size: 11px; font-weight: 700; color: var(--accent-text); }
+  .kv-grid b { display: block; font-size: 13px; font-weight: 700; color: var(--ink); word-break: break-word; }
+
+  .admin-section {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1.5px solid var(--accent-line);
+    border-radius: 16px;
+    background: #FFFFFF;
+  }
+  .admin-section.staff-only { background: linear-gradient(180deg, #FFFCF8 0%, #FDF4EA 100%); }
+  .sec-title { margin: 0 0 4px; font-size: 15.5px; font-weight: 800; color: var(--ink); }
+  .sec-hint { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+  .lock-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row-end { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .row .field-select { flex: 1; min-width: 180px; width: auto; }
+  .row .field-input { flex: 1; min-width: 160px; width: auto; }
+  .check-line { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); white-space: nowrap; }
+
+  .care-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .care-item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .care-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .care-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    color: var(--accent-text);
+  }
+  .care-date { font-size: 11.5px; color: var(--muted); margin-left: 4px; }
+  .care-text { font-size: 13.5px; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+  .link-danger { font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 8px; border-radius: 8px; }
+  .link-danger:hover { background: #FDEDEA; color: var(--danger); }
+  .link-danger.confirm { background: var(--danger); color: #fff; }
+
+  .media-admin-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .media-item { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .media-thumb {
+    width: 54px;
+    height: 54px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #EFE8DD;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+    color: var(--accent-text);
+  }
+  .media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .media-caption { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .media-url { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .media-url a { color: var(--accent-text); font-weight: 700; text-decoration: none; }
+  .video-form { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 8px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: #262320;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 999px;
+    z-index: 90;
+    box-shadow: var(--shadow);
+    max-width: 90vw;
+    text-align: center;
+    white-space: normal;
+  }
+  .site-footer {
+    padding: 16px 0 28px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .site-footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="admin-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="assets/cheonan-logo.png" alt="천안시 로고">
+      <span class="brand-title">천안시 동물보호센터</span>
+      <span class="admin-badge">직원 관리</span>
+    </a>
+    <div class="header-actions">
+      <span class="whoami" id="whoami"></span>
+      <a class="btn-outline btn-sm" href="index.html">공개 홈페이지</a>
+      <button class="btn-ghost hidden" id="signOutBtn" type="button">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- config.js 미설정 안내 -->
+  <section id="setupView" class="panel hidden">
+    <h1>직원 관리 페이지 설정이 필요해요</h1>
+    <p class="lead">아직 Supabase가 연결되지 않아 직원 로그인 화면을 열 수 없어요. 아래 순서대로 한 번만 설정해 주시면 바로 사용할 수 있어요! (무료 요금제로 충분해요.)</p>
+    <ol class="setup-steps">
+      <li><b>Supabase 프로젝트 만들기</b> — <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> 에서 무료로 새 프로젝트를 만듭니다.</li>
+      <li><b>데이터베이스 준비</b> — Supabase 대시보드 → <b>SQL Editor</b> 에서 저장소의 <code>supabase/schema.sql</code> 파일 내용을 전부 붙여넣고 실행(Run)합니다.</li>
+      <li><b>직원 계정 만들기</b> — <b>Authentication → Users → Add user</b> 로 직원 이메일·비밀번호 계정을 만듭니다. (Authentication 설정에서 <b>Allow new users to sign up</b> 은 꺼 주세요.) 만든 이메일을 <code>staff_members</code> 테이블에 추가합니다. (<code>schema.sql</code> 맨 아래 예시 참고)</li>
+      <li><b>설정값 입력</b> — Supabase → <b>Project Settings → API</b> 에 있는 <code>Project URL</code> 과 <code>anon public key</code> 를 이 사이트의 <code>config.js</code> 파일에 입력해 주세요.</li>
+    </ol>
+    <div class="setup-note">설정이 끝나면 이 페이지를 새로고침하면 직원 로그인 화면이 나타나요. 자세한 안내는 저장소의 <code>README.md</code> 에도 정리되어 있어요.</div>
+  </section>
+
+  <!-- 직원 로그인 -->
+  <section id="loginView" class="panel hidden">
+    <h1>직원 로그인</h1>
+    <p class="lead">천안시 동물보호센터 직원 계정으로만 로그인할 수 있어요. 시민분들은 <a href="index.html">공개 홈페이지</a>를 이용해 주세요.</p>
+    <form id="loginForm" class="form-stack" autocomplete="on">
+      <div>
+        <label class="field-label" for="loginEmail">이메일</label>
+        <input id="loginEmail" class="field-input" type="email" required autocomplete="username" placeholder="staff@example.com">
+      </div>
+      <div>
+        <label class="field-label" for="loginPassword">비밀번호</label>
+        <input id="loginPassword" class="field-input" type="password" required autocomplete="current-password" placeholder="비밀번호">
+      </div>
+      <div>
+        <button type="submit" class="btn-primary" id="loginBtn" style="width:100%;">로그인</button>
+      </div>
+    </form>
+    <div id="loginError" class="form-error hidden"></div>
+  </section>
+
+  <!-- 직원 관리 앱 -->
+  <section id="appView" class="hidden">
+    <div class="admin-layout">
+      <aside class="list-panel" aria-label="보호동물 목록">
+        <div class="list-controls">
+          <input type="text" id="adminSearch" class="search-input" placeholder="이름, 공고번호, 품종, 접수번호 검색" autocomplete="off">
+          <div class="select-row">
+            <select id="scopeSelect" aria-label="목록 범위">
+              <option value="live">보호동물 (현재)</option>
+              <option value="ended">보호종료 기록</option>
+              <option value="all">전체</option>
+            </select>
+            <select id="categorySelect" aria-label="동물 분류">
+              <option value="전체">전체 분류</option>
+              <option value="개">개</option>
+              <option value="고양이">고양이</option>
+              <option value="기타동물">기타동물</option>
+            </select>
+          </div>
+          <p class="list-count" id="listCount">총 <b>0</b>마리</p>
+        </div>
+        <div class="admin-list" id="adminList"></div>
+      </aside>
+
+      <section class="editor-panel" aria-label="선택한 동물 편집">
+        <div id="editorEmpty" class="empty-state">왼쪽 목록에서 아이를 선택하면 상태 변경·입양 안내 메모·사양관리 특이사항·사진을 관리할 수 있어요.</div>
+        <div id="editorBody" class="hidden"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">천안시 동물보호센터 직원 관리 페이지 · <a href="index.html">공개 홈페이지로 돌아가기</a></div>
+</footer>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SESSION_KEY = "cheonan_shelter_admin_session";
+  const CARE_TAGS = ["식사/급여", "건강/진료", "행동/사회성", "미용/위생", "기타"];
+  const STATUS_OPTIONS = ["입양가능", "공고중", "보호중", "입양완료"];
+
+  let sb = null;
+  let session = null;
+  let allAnimals = [];
+  let overrides = {};
+  let activeId = null;
+  let careNotes = [];
+  let mediaRows = [];
+  let toastTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 2800);
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    const p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function placeholderThumb(species) {
+    const bg = species === "고양이" ? "#E8F5EC" : species === "기타동물" ? "#FDF1EA" : "#EAF2FA";
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/>' +
+      '<circle cx="32" cy="34" r="14" fill="#FAF6EE" stroke="#CBB597" stroke-width="3"/>' +
+      '<circle cx="27" cy="32" r="2" fill="#262320"/><circle cx="37" cy="32" r="2" fill="#262320"/>' +
+      '<path d="M29 39 Q32 42 35 39" stroke="#262320" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  // ------------------------------------------------------------------
+  // Config + auth (Supabase REST / Auth API, no external library)
+  // ------------------------------------------------------------------
+  function supabaseConfig() {
+    const cfg = window.SHELTER_CONFIG || {};
+    const url = String(cfg.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+    const key = String(cfg.SUPABASE_ANON_KEY || "").trim();
+    if (!url || !key) return null;
+    if (url.indexOf("https://") !== 0) return null;
+    if (/YOUR_|PLACEHOLDER|EXAMPLE/i.test(url) || /YOUR_|PLACEHOLDER|EXAMPLE/i.test(key)) return null;
+    return { url: url, key: key };
+  }
+
+  function showView(view) {
+    $("setupView").classList.toggle("hidden", view !== "setup");
+    $("loginView").classList.toggle("hidden", view !== "login");
+    $("appView").classList.toggle("hidden", view !== "app");
+    $("signOutBtn").classList.toggle("hidden", view !== "app");
+    if (view !== "app") $("whoami").textContent = "";
+  }
+
+  function saveSession() {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+  }
+
+  function clearSession() {
+    session = null;
+    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+  }
+
+  async function ensureSession() {
+    if (!session || !session.access_token) throw new Error("로그인이 필요해요.");
+    const now = Math.floor(Date.now() / 1000);
+    if (session.expires_at && session.expires_at - now < 90) {
+      const r = await fetch(sb.url + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { apikey: sb.key, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: session.refresh_token })
+      });
+      if (!r.ok) {
+        clearSession();
+        showView("login");
+        throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+      }
+      const j = await r.json();
+      session.access_token = j.access_token;
+      if (j.refresh_token) session.refresh_token = j.refresh_token;
+      session.expires_at = j.expires_at || (Math.floor(Date.now() / 1000) + (j.expires_in || 3600));
+      saveSession();
+    }
+  }
+
+  async function apiFetch(path, opts) {
+    opts = opts || {};
+    await ensureSession();
+    const headers = Object.assign({
+      apikey: sb.key,
+      Authorization: "Bearer " + session.access_token,
+      Accept: "application/json"
+    }, opts.headers || {});
+    const resp = await fetch(sb.url + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body
+    });
+    if (resp.status === 401) {
+      clearSession();
+      showView("login");
+      throw new Error("로그인이 만료됐어요. 다시 로그인해 주세요.");
+    }
+    if (!resp.ok) {
+      let detail = "";
+      try { detail = await resp.text(); } catch (_) {}
+      throw new Error("요청에 실패했어요 (" + resp.status + ")" + (detail ? " · " + String(detail).slice(0, 180) : ""));
+    }
+    if (resp.status === 204) return null;
+    const text = await resp.text();
+    if (!text) return null;
+    try { return JSON.parse(text); } catch (_) { return text; }
+  }
+
+  async function callIsStaff() {
+    const r = await fetch(sb.url + "/rest/v1/rpc/is_staff", {
+      method: "POST",
+      headers: {
+        apikey: sb.key,
+        Authorization: "Bearer " + session.access_token,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: "{}"
+    });
+    if (!r.ok) {
+      let detail = "";
+      try { detail = await r.text(); } catch (_) {}
+      const err = new Error("staff_check_failed");
+      err.status = r.status;
+      err.detail = detail;
+      throw err;
+    }
+    return (await r.json()) === true;
+  }
+
+  async function signIn(email, password) {
+    const r = await fetch(sb.url + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { apikey: sb.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password })
+    });
+    let j = null;
+    try { j = await r.json(); } catch (_) {}
+    if (!r.ok || !j || !j.access_token) {
+      const reason = j && (j.error_description || j.msg || j.error);
+      if (r.status === 400 || r.status === 422) {
+        throw new Error("이메일 또는 비밀번호가 올바르지 않아요.");
+      }
+      throw new Error("로그인하지 못했어요" + (reason ? " · " + String(reason).slice(0, 120) : "") + " (" + r.status + ")");
+    }
+    session = {
+      access_token: j.access_token,
+      refresh_token: j.refresh_token || "",
+      expires_at: j.expires_at || (Math.floor(Date.now() / 1000) + (j.expires_in || 3600)),
+      email: (j.user && j.user.email) || email
+    };
+    // 직원 허용 목록(staff_members)에 있는 계정인지 확인
+    let isStaff;
+    try {
+      isStaff = await callIsStaff();
+    } catch (err) {
+      clearSession();
+      if (err.status === 404 || err.status === 400) {
+        throw new Error("직원 권한 확인에 실패했어요. Supabase에 supabase/schema.sql 이 실행됐는지 확인해 주세요.");
+      }
+      throw new Error("직원 권한 확인에 실패했어요 (" + (err.status || "네트워크 오류") + "). 잠시 후 다시 시도해 주세요.");
+    }
+    if (!isStaff) {
+      clearSession();
+      throw new Error("등록되지 않은 계정이에요. 관리자에게 staff_members 등록을 요청해 주세요.");
+    }
+    saveSession();
+  }
+
+  async function signOut() {
+    if (session && sb) {
+      try {
+        await fetch(sb.url + "/auth/v1/logout", {
+          method: "POST",
+          headers: { apikey: sb.key, Authorization: "Bearer " + session.access_token }
+        });
+      } catch (_) {}
+    }
+    clearSession();
+    activeId = null;
+    $("editorBody").classList.add("hidden");
+    $("editorEmpty").classList.remove("hidden");
+    showView("login");
+  }
+
+  // ------------------------------------------------------------------
+  // Data
+  // ------------------------------------------------------------------
+  async function loadAnimals() {
+    if (allAnimals.length > 0) return;
+    const results = await Promise.all([
+      fetch("data/animals.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch("data/ended.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]);
+    const live = results[0];
+    const ended = results[1];
+    allAnimals = [];
+    if (live && Array.isArray(live.animals)) {
+      live.animals.forEach(function (a) { allAnimals.push(Object.assign({}, a, { _source: "live" })); });
+    }
+    if (ended && Array.isArray(ended.items)) {
+      ended.items.forEach(function (a) { allAnimals.push(Object.assign({}, a, { _source: "ended" })); });
+    }
+  }
+
+  async function loadOverrides() {
+    const rows = await apiFetch("/rest/v1/animal_overrides?select=desertion_no,status_override,public_note,updated_at");
+    overrides = {};
+    (rows || []).forEach(function (r) {
+      overrides[r.desertion_no] = {
+        status_override: r.status_override || null,
+        public_note: r.public_note || null,
+        updated_at: r.updated_at || ""
+      };
+    });
+  }
+
+  function effectiveStatus(a) {
+    const ov = overrides[a.id];
+    return (ov && ov.status_override) ? ov.status_override : a.st;
+  }
+
+  async function enterApp() {
+    showView("app");
+    $("whoami").textContent = (session && session.email ? session.email : "") + " 님";
+    try {
+      await loadAnimals();
+      await loadOverrides();
+    } catch (err) {
+      toast(err.message || "데이터를 불러오지 못했어요.");
+    }
+    renderAdminList();
+  }
+
+  // ------------------------------------------------------------------
+  // Animal list
+  // ------------------------------------------------------------------
+  function renderAdminList() {
+    const q = $("adminSearch").value.trim().toLowerCase();
+    const scope = $("scopeSelect").value;
+    const category = $("categorySelect").value;
+
+    let list = allAnimals.filter(function (a) {
+      if (scope === "live" && a._source !== "live") return false;
+      if (scope === "ended" && a._source !== "ended") return false;
+      if (category !== "전체" && a.sp !== category) return false;
+      if (q) {
+        const hay = [a.nm, a.no, a.br, a.sp, a.id].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    list.sort(function (x, y) {
+      return String(y.dt || "").localeCompare(String(x.dt || "")) ||
+        String(y.no || "").localeCompare(String(x.no || ""), "ko");
+    });
+
+    $("listCount").innerHTML = "총 <b>" + list.length + "</b>마리";
+
+    const box = $("adminList");
+    box.textContent = "";
+    if (list.length === 0) {
+      box.appendChild(Object.assign(document.createElement("div"), { className: "empty-list", textContent: "조건에 맞는 아이가 없어요." }));
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    list.forEach(function (a) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "animal-row" + (a.id === activeId ? " active" : "");
+      btn.setAttribute("data-id", a.id);
+
+      const thumb = document.createElement("span");
+      thumb.className = "ar-thumb";
+      const ph0 = (a.ph && a.ph[0]) ? String(a.ph[0]).replace(/^http:\/\//, "https://") : "";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.src = ph0 || placeholderThumb(a.sp);
+      img.addEventListener("error", function onErr() {
+        img.removeEventListener("error", onErr);
+        img.src = placeholderThumb(a.sp);
+      });
+      thumb.appendChild(img);
+      btn.appendChild(thumb);
+
+      const main = document.createElement("span");
+      main.className = "ar-main";
+      const name = document.createElement("span");
+      name.className = "ar-name";
+      name.textContent = a.nm || a.no || a.id;
+      const sub = document.createElement("span");
+      sub.className = "ar-sub";
+      sub.textContent = (a.no || a.id) + " · " + (a.sp || "");
+      main.appendChild(name);
+      main.appendChild(sub);
+      btn.appendChild(main);
+
+      const st = effectiveStatus(a);
+      const badge = document.createElement("span");
+      badge.className = "ar-status";
+      badge.setAttribute("data-status", st);
+      badge.textContent = st;
+      btn.appendChild(badge);
+
+      btn.addEventListener("click", function () { selectAnimal(a.id); });
+      frag.appendChild(btn);
+    });
+    box.appendChild(frag);
+  }
+
+  // ------------------------------------------------------------------
+  // Editor
+  // ------------------------------------------------------------------
+  function renderEditorPlaceholder() {
+    $("editorBody").classList.add("hidden");
+    $("editorEmpty").classList.remove("hidden");
+  }
+
+  async function selectAnimal(id) {
+    activeId = id;
+    renderAdminList();
+    $("editorEmpty").classList.add("hidden");
+    $("editorBody").classList.remove("hidden");
+    $("editorBody").innerHTML = '<div class="muted-line">불러오는 중이에요…</div>';
+    const myId = id;
+    try {
+      const res = await Promise.all([
+        apiFetch("/rest/v1/animal_care_notes?select=id,desertion_no,tag,note,created_at&desertion_no=eq." + encodeURIComponent(id) + "&order=created_at.desc"),
+        apiFetch("/rest/v1/animal_media?select=id,desertion_no,kind,url,storage_path,caption,is_public,sort_order,created_at&desertion_no=eq." + encodeURIComponent(id) + "&order=created_at.asc")
+      ]);
+      if (activeId !== myId) return;
+      careNotes = Array.isArray(res[0]) ? res[0] : [];
+      mediaRows = Array.isArray(res[1]) ? res[1] : [];
+    } catch (err) {
+      if (activeId !== myId) return;
+      careNotes = [];
+      mediaRows = [];
+      toast(err.message || "내용을 불러오지 못했어요.");
+    }
+    renderEditor();
+  }
+
+  function renderEditor() {
+    const a = allAnimals.find(function (x) { return x.id === activeId; });
+    if (!a) { renderEditorPlaceholder(); return; }
+    const ov = overrides[a.id] || {};
+    const eff = (ov && ov.status_override) ? ov.status_override : a.st;
+
+    const statusOptions = '<option value="">기본 상태 그대로 (' + esc(a.st) + ')</option>' +
+      STATUS_OPTIONS.map(function (s) {
+        return '<option value="' + esc(s) + '"' + (ov.status_override === s ? " selected" : "") + '>' + esc(s) + '</option>';
+      }).join("");
+
+    const tagOptions = CARE_TAGS.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join("");
+
+    const careHtml = careNotes.length === 0
+      ? '<div class="muted-line">아직 기록된 사양관리 특이사항이 없어요.</div>'
+      : careNotes.map(function (n) {
+          return '<div class="care-item">' +
+            '<div class="care-item-top">' +
+              '<span><span class="care-tag">' + esc(n.tag || "기타") + '</span><span class="care-date">' + esc(fmtDate(n.created_at)) + '</span></span>' +
+              '<button type="button" class="link-danger" data-del-note="' + esc(n.id) + '">삭제</button>' +
+            '</div>' +
+            '<div class="care-text">' + esc(n.note) + '</div>' +
+          '</div>';
+        }).join("");
+
+    const mediaHtml = mediaRows.length === 0
+      ? '<div class="muted-line">추가된 사진·영상이 없어요.</div>'
+      : mediaRows.map(function (m) {
+          const thumb = m.kind === "video"
+            ? "▶"
+            : '<img src="' + esc(String(m.url).replace(/^http:\/\//, "https://")) + '" alt="" loading="lazy">';
+          const urlLine = m.kind === "video"
+            ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">영상 링크 열기</a>'
+            : esc(String(m.url || "").split("/").pop() || "");
+          return '<div class="media-item">' +
+            '<div class="media-thumb">' + thumb + '</div>' +
+            '<div class="media-info">' +
+              '<div class="media-caption">' + esc(m.caption || (m.kind === "video" ? "추가된 영상" : "추가 사진")) + '</div>' +
+              '<div class="media-url">' + urlLine + '</div>' +
+              '<label class="check-line"><input type="checkbox" data-public-media="' + esc(m.id) + '"' + (m.is_public ? " checked" : "") + '> 시민 홈페이지에 공개</label>' +
+            '</div>' +
+            '<button type="button" class="link-danger" data-del-media="' + esc(m.id) + '">삭제</button>' +
+          '</div>';
+        }).join("");
+
+    $("editorEmpty").classList.add("hidden");
+    const body = $("editorBody");
+    body.classList.remove("hidden");
+    body.innerHTML =
+      '<div class="editor-head">' +
+        '<div>' +
+          '<div class="editor-title">' + esc(a.nm || a.no || a.id) + '</div>' +
+          '<div class="editor-sub">' + esc(a.no || a.id) + ' · ' + esc(a.sp || "") + ' · ' + (a._source === "ended" ? "보호종료 기록" : "보호동물") + '</div>' +
+        '</div>' +
+        '<span class="detail-badge" data-status="' + esc(eff) + '">' + esc(eff) + '</span>' +
+      '</div>' +
+
+      '<div class="kv-grid">' +
+        '<div><span>품종</span><b>' + esc(a.br || "-") + '</b></div>' +
+        '<div><span>나이</span><b>' + esc(a.ag || "-") + '</b></div>' +
+        '<div><span>성별</span><b>' + esc(a.sx || "-") + '</b></div>' +
+        '<div><span>중성화</span><b>' + esc(a.nt || "-") + '</b></div>' +
+        '<div><span>체중</span><b>' + esc(a.wt || "-") + '</b></div>' +
+        '<div><span>접수일</span><b>' + esc(a.dt || "-") + '</b></div>' +
+        '<div><span>시스템 기본 상태</span><b>' + esc(a.st || "-") + '</b></div>' +
+        '<div class="kv-wide"><span>공고기간</span><b>' + esc(a.np || "-") + '</b></div>' +
+        '<div class="kv-wide"><span>발견 / 구조 장소</span><b>' + esc(a.pl || "-") + '</b></div>' +
+        '<div class="kv-wide"><span>국가동물보호정보시스템 등록 특이사항</span><b>' + esc(a.mk || "-") + '</b></div>' +
+        '<div class="kv-wide"><span>접수번호 (desertionNo)</span><b>' + esc(a.id) + '</b></div>' +
+      '</div>' +
+
+      '<section class="admin-section">' +
+        '<h3 class="sec-title">보호 상태 표시</h3>' +
+        '<p class="sec-hint">시민 홈페이지 카드에 보여지는 상태를 바꿀 수 있어요. 시스템 데이터가 갱신돼도 이 설정은 유지돼요.</p>' +
+        '<div class="row">' +
+          '<select id="statusSelect" class="field-select" aria-label="보호 상태 선택">' + statusOptions + '</select>' +
+          '<button type="button" class="btn-primary btn-sm" id="saveStatusBtn">상태 저장</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="admin-section">' +
+        '<h3 class="sec-title">공개 입양 안내 메모</h3>' +
+        '<p class="sec-hint">시민 홈페이지의 상세 화면에 그대로 보여요. 입양 안내 문구를 자유롭게 적어 주세요.</p>' +
+        '<textarea id="publicNote" class="field-textarea" rows="3" placeholder="예: 사람을 잘 따르고 산책을 좋아해요. 입양 문의는 010-5913-5119로 주세요.">' + esc(ov.public_note || "") + '</textarea>' +
+        '<div class="row-end"><button type="button" class="btn-primary btn-sm" id="saveNoteBtn">공개 메모 저장</button></div>' +
+      '</section>' +
+
+      '<section class="admin-section staff-only">' +
+        '<h3 class="sec-title">사양관리 특이사항<span class="lock-badge">직원 전용</span></h3>' +
+        '<p class="sec-hint">직원 계정으로 로그인했을 때만 보이고 저장돼요. 시민 홈페이지에는 절대 표시되지 않아요. (Supabase RLS 보호)</p>' +
+        '<div class="care-list">' + careHtml + '</div>' +
+        '<div class="row">' +
+          '<select id="careTag" class="field-select" aria-label="기록 구분">' + tagOptions + '</select>' +
+        '</div>' +
+        '<textarea id="careText" class="field-textarea" rows="2" style="margin-top:8px;" placeholder="예: 사료 변경 후 변 상태 양호, 약욕 진행, 산책 중 경계 반응 완화 등"></textarea>' +
+        '<div class="row-end"><button type="button" class="btn-primary btn-sm" id="addCareBtn">특이사항 추가</button></div>' +
+      '</section>' +
+
+      '<section class="admin-section">' +
+        '<h3 class="sec-title">추가 사진 · 영상</h3>' +
+        '<p class="sec-hint">사진은 Supabase Storage 버킷 <code>animal-media</code> 에 저장돼요. ‘시민 홈페이지에 공개’를 끄면 직원만 볼 수 있어요.</p>' +
+        '<div class="media-admin-list">' + mediaHtml + '</div>' +
+        '<div class="row">' +
+          '<input type="file" id="photoInput" accept="image/*" class="hidden">' +
+          '<button type="button" class="btn-outline btn-sm" id="uploadPhotoBtn">+ 사진 업로드</button>' +
+        '</div>' +
+        '<div class="video-form">' +
+          '<input id="videoCaption" class="field-input" type="text" placeholder="영상 제목 (예: 산책 영상 12/30)">' +
+          '<input id="videoUrl" class="field-input" type="url" placeholder="영상 링크 (https://...)">' +
+          '<div class="row" style="justify-content:space-between;">' +
+            '<label class="check-line"><input type="checkbox" id="videoPublic" checked> 시민 홈페이지에 공개</label>' +
+            '<button type="button" class="btn-primary btn-sm" id="addVideoBtn">영상 추가</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+
+    bindEditor(a);
+  }
+
+  function bindEditor(a) {
+    // 상태 저장
+    $("saveStatusBtn").addEventListener("click", async function () {
+      const btn = this;
+      btn.disabled = true;
+      try {
+        const val = $("statusSelect").value || null;
+        await upsertOverride({ status_override: val });
+        toast(val ? ("상태를 '" + val + "'(으)로 저장했어요.") : "상태를 기본값으로 되돌렸어요.");
+        renderEditor();
+        renderAdminList();
+      } catch (err) {
+        toast(err.message || "저장하지 못했어요.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // 공개 메모 저장
+    $("saveNoteBtn").addEventListener("click", async function () {
+      const btn = this;
+      btn.disabled = true;
+      try {
+        const txt = $("publicNote").value.trim() || null;
+        await upsertOverride({ public_note: txt });
+        toast(txt ? "공개 입양 안내 메모를 저장했어요." : "공개 메모를 비웠어요.");
+        renderEditor();
+      } catch (err) {
+        toast(err.message || "저장하지 못했어요.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // 특이사항 추가
+    $("addCareBtn").addEventListener("click", async function () {
+      const btn = this;
+      const note = $("careText").value.trim();
+      if (!note) { toast("특이사항 내용을 입력해 주세요."); return; }
+      btn.disabled = true;
+      try {
+        const row = await apiFetch("/rest/v1/animal_care_notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+          body: JSON.stringify({ desertion_no: a.id, tag: $("careTag").value, note: note })
+        });
+        const saved = Array.isArray(row) ? row[0] : row;
+        if (saved && saved.id) careNotes.unshift(saved);
+        toast("사양관리 특이사항을 추가했어요.");
+        renderEditor();
+      } catch (err) {
+        toast(err.message || "추가하지 못했어요.");
+        btn.disabled = false;
+      }
+    });
+
+    // 특이사항 삭제 (두 번 누르면 확인)
+    document.querySelectorAll("[data-del-note]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        if (btn.getAttribute("data-confirm") !== "1") {
+          btn.setAttribute("data-confirm", "1");
+          btn.classList.add("confirm");
+          btn.textContent = "삭제 확인";
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const id = btn.getAttribute("data-del-note");
+          await apiFetch("/rest/v1/animal_care_notes?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+          careNotes = careNotes.filter(function (n) { return String(n.id) !== String(id); });
+          toast("특이사항을 삭제했어요.");
+          renderEditor();
+        } catch (err) {
+          toast(err.message || "삭제하지 못했어요.");
+          btn.disabled = false;
+        }
+      });
+    });
+
+    // 미디어 공개 여부 변경
+    document.querySelectorAll("[data-public-media]").forEach(function (cb) {
+      cb.addEventListener("change", async function () {
+        const id = cb.getAttribute("data-public-media");
+        const next = cb.checked;
+        try {
+          await apiFetch("/rest/v1/animal_media?id=eq." + encodeURIComponent(id), {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+            body: JSON.stringify({ is_public: next })
+          });
+          mediaRows.forEach(function (m) { if (String(m.id) === String(id)) m.is_public = next; });
+          toast(next ? "시민 홈페이지에 공개했어요." : "비공개로 전환했어요.");
+        } catch (err) {
+          cb.checked = !next;
+          toast(err.message || "변경하지 못했어요.");
+        }
+      });
+    });
+
+    // 미디어 삭제 (두 번 누르면 확인)
+    document.querySelectorAll("[data-del-media]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        if (btn.getAttribute("data-confirm") !== "1") {
+          btn.setAttribute("data-confirm", "1");
+          btn.classList.add("confirm");
+          btn.textContent = "삭제 확인";
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const id = btn.getAttribute("data-del-media");
+          const row = mediaRows.find(function (m) { return String(m.id) === String(id); });
+          if (row && row.storage_path) await deleteObject(row.storage_path);
+          await apiFetch("/rest/v1/animal_media?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+          mediaRows = mediaRows.filter(function (m) { return String(m.id) !== String(id); });
+          toast("삭제했어요.");
+          renderEditor();
+        } catch (err) {
+          toast(err.message || "삭제하지 못했어요.");
+          btn.disabled = false;
+        }
+      });
+    });
+
+    // 사진 업로드
+    $("uploadPhotoBtn").addEventListener("click", function () { $("photoInput").click(); });
+    $("photoInput").addEventListener("change", async function (e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) {
+        toast("사진은 15MB 이하로 올려 주세요.");
+        return;
+      }
+      toast("사진을 올리는 중이에요…");
+      try {
+        const ext = (String(file.name || "").split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const path = a.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+        const url = await uploadObject(path, file);
+        const row = await apiFetch("/rest/v1/animal_media", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+          body: JSON.stringify({ desertion_no: a.id, kind: "photo", url: url, storage_path: path, caption: "추가 사진", is_public: true })
+        });
+        const saved = Array.isArray(row) ? row[0] : row;
+        if (saved && saved.id) mediaRows.push(saved);
+        toast("사진을 추가했어요.");
+        renderEditor();
+      } catch (err) {
+        toast(err.message || "사진을 올리지 못했어요.");
+      }
+    });
+
+    // 영상 링크 추가
+    $("addVideoBtn").addEventListener("click", async function () {
+      const btn = this;
+      const url = $("videoUrl").value.trim();
+      if (!/^https?:\/\//i.test(url)) {
+        toast("http:// 또는 https://로 시작하는 영상 링크를 입력해 주세요.");
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const row = await apiFetch("/rest/v1/animal_media", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+          body: JSON.stringify({
+            desertion_no: a.id,
+            kind: "video",
+            url: url,
+            caption: $("videoCaption").value.trim() || "추가된 영상",
+            is_public: $("videoPublic").checked
+          })
+        });
+        const saved = Array.isArray(row) ? row[0] : row;
+        if (saved && saved.id) mediaRows.push(saved);
+        toast("영상 링크를 추가했어요.");
+        renderEditor();
+      } catch (err) {
+        toast(err.message || "영상을 추가하지 못했어요.");
+        btn.disabled = false;
+      }
+    });
+  }
+
+  async function upsertOverride(patch) {
+    const cur = overrides[activeId] || { status_override: null, public_note: null };
+    const body = Object.assign({
+      desertion_no: activeId,
+      status_override: cur.status_override || null,
+      public_note: cur.public_note || null
+    }, patch);
+    const rows = await apiFetch("/rest/v1/animal_overrides?on_conflict=desertion_no", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=representation"
+      },
+      body: JSON.stringify(body)
+    });
+    const saved = (Array.isArray(rows) && rows[0]) ? rows[0] : body;
+    overrides[activeId] = {
+      status_override: saved.status_override || null,
+      public_note: saved.public_note || null,
+      updated_at: saved.updated_at || ""
+    };
+  }
+
+  async function uploadObject(path, file) {
+    await ensureSession();
+    const resp = await fetch(sb.url + "/storage/v1/object/animal-media/" + encodeURI(path), {
+      method: "POST",
+      headers: {
+        apikey: sb.key,
+        Authorization: "Bearer " + session.access_token,
+        "Content-Type": file.type || "application/octet-stream",
+        "x-upsert": "true",
+        "cache-control": "3600"
+      },
+      body: file
+    });
+    if (!resp.ok) {
+      let detail = "";
+      try { detail = await resp.text(); } catch (_) {}
+      throw new Error("사진 업로드에 실패했어요 (" + resp.status + ")" + (detail ? " · " + String(detail).slice(0, 160) : ""));
+    }
+    return sb.url + "/storage/v1/object/public/animal-media/" + encodeURI(path);
+  }
+
+  async function deleteObject(path) {
+    await ensureSession();
+    try {
+      await fetch(sb.url + "/storage/v1/object/animal-media/" + encodeURI(path), {
+        method: "DELETE",
+        headers: { apikey: sb.key, Authorization: "Bearer " + session.access_token }
+      });
+    } catch (_) {}
+  }
+
+  // ------------------------------------------------------------------
+  // Bindings
+  // ------------------------------------------------------------------
+  $("loginForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const errBox = $("loginError");
+    errBox.classList.add("hidden");
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
+    if (!email || !password) return;
+    const btn = $("loginBtn");
+    btn.disabled = true;
+    btn.textContent = "로그인 중…";
+    try {
+      await signIn(email, password);
+      $("loginPassword").value = "";
+      await enterApp();
+    } catch (err) {
+      errBox.textContent = err.message || "로그인하지 못했어요.";
+      errBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "로그인";
+    }
+  });
+
+  $("signOutBtn").addEventListener("click", function () { signOut(); });
+  $("adminSearch").addEventListener("input", renderAdminList);
+  $("scopeSelect").addEventListener("change", renderAdminList);
+  $("categorySelect").addEventListener("change", renderAdminList);
+
+  // ------------------------------------------------------------------
+  // Init
+  // ------------------------------------------------------------------
+  async function init() {
+    sb = supabaseConfig();
+    if (!sb) {
+      showView("setup");
+      return;
+    }
+    let raw = null;
+    try { raw = localStorage.getItem(SESSION_KEY); } catch (_) {}
+    if (!raw) {
+      showView("login");
+      return;
+    }
+    try { session = JSON.parse(raw); } catch (_) { session = null; }
+    if (!session || !session.access_token) {
+      showView("login");
+      return;
+    }
+    try {
+      await ensureSession();
+      let isStaff = false;
+      try {
+        isStaff = await callIsStaff();
+      } catch (err) {
+        if (err.status === 401) {
+          clearSession();
+          showView("login");
+          return;
+        }
+        // 네트워크 오류 등은 로그인 화면으로
+        showView("login");
+        return;
+      }
+      if (!isStaff) {
+        clearSession();
+        showView("login");
+        return;
+      }
+      await enterApp();
+    } catch (_) {
+      clearSession();
+      showView("login");
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
